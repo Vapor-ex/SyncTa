@@ -185,13 +185,18 @@ class Shortcut:
 def syncta_pair() -> tuple[Shortcut, dict]:
     sc = Shortcut("Syncta Pair")
     code = sc.add("scanbarcode", {}, "QR Code")
-    # Plain text check: no JSON parsing needed to recognise a Syncta pairing code.
-    g = sc.if_contains(code.ref(), '"syncta"')
+    # On iPhone the scan result also carries an image of the code, and "Get Dictionary from Input"
+    # parses that image's metadata ({Exif}, PixelWidth, ...) instead of the JSON. Take the text first.
+    qr_text = sc.add("gettext", {"WFTextActionText": text(code.ref())}, "QR Text")
+    # Recognise a Syncta code by its "syncta" key. "Has any value" (condition 100) needs no extra
+    # parameter; a "contains" condition left Shortcuts asking to "choose a value for each parameter".
+    data = sc.add("detect.dictionary", {"WFInput": token(qr_text.ref())}, "Pairing Data")
+    marker = sc.value(data.ref(), "syncta", "Syncta Marker")
+    g = sc.if_has_value(marker.ref())
     sc.add("documentpicker.save", {
-        "WFInput": token(code.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
+        "WFInput": token(qr_text.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
         "WFSaveFileOverwrite": True, "WFAskWhereToSave": False,
     })
-    data = sc.add("detect.dictionary", {"WFInput": token(code.ref())}, "Pairing Data")
     host = sc.value(data.ref(), "host", "PC Host")
     setup = sc.value(data.ref(), "setup", "Setup Port")
     name = sc.value(data.ref(), "name", "PC Name")
