@@ -76,8 +76,9 @@ jobs:
 
             `SyncTa.exe` is not code-signed yet, so Windows SmartScreen may warn, and Microsoft Defender can flag new builds with a generic machine-learning detection (e.g. `Bearfoos.A!ml`). Verify the file as above; false positives can be reported at https://www.microsoft.com/wdsi/filesubmission.
 
-            The signed Apple Shortcuts (`*.shortcut`) are attached by the maintainer shortly after the release (signing requires a Mac).
+            On iPhone or iPad, open this page in Safari and tap each `*.shortcut` file to add it.
           files: |
             SyncTa-${{ github.ref_name }}-windows-x64.zip
             SyncTa.exe
             SHA256SUMS.txt
+            shortcuts/signed/*.shortcut

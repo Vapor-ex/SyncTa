@@ -2,8 +2,9 @@
 
     python tools/make-shortcuts.py          -> shortcuts/unsigned/*.shortcut
 
-iOS only imports *signed* shortcuts, so sign them on a Mac with shortcuts/sign.sh
-(wraps `shortcuts sign --mode anyone`). The structure follows the plist format used by the
+iOS only imports *signed* shortcuts. Signing needs a Mac, but only when this file changes:
+shortcuts/release.sh signs the files and commits them to shortcuts/signed/, and every GitHub release
+attaches those automatically. The structure follows the plist format used by the
 Shortcuts app (as encoded by the open-source Cherri compiler): actions reference each other's
 output by UUID, and text with variables is a WFTextTokenString whose U+FFFC placeholders are
 mapped in attachmentsByRange by UTF-16 offset.
@@ -27,8 +28,15 @@ ICON_COLOR = 255
 GLYPHS = {"paperAirplane": 59836, "clipboard": 59711, "downloadArrow": 59693, "QRCode": 59819}
 
 
+# Action UUIDs are derived from the shortcut name and a counter, so the same source always produces
+# byte-identical files. CI uses that to check that the committed unsigned files are current and that
+# the signed copies in shortcuts/signed/ were made from them (SOURCE.sha256).
+_ids = {"scope": "", "n": 0}
+
+
 def new_uuid() -> str:
-    return str(uuid.uuid4()).upper()
+    _ids["n"] += 1
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/Vapor-ex/SyncTa/{_ids['scope']}/{_ids['n']}")).upper()
 
 
 class Out:
@@ -86,6 +94,7 @@ def fields(items) -> dict:
 class Shortcut:
     def __init__(self, name: str, glyph: str):
         self.name, self.glyph, self.actions = name, GLYPHS[glyph], []
+        _ids["scope"], _ids["n"] = name, 0
 
     def add(self, ident: str, params: dict, output: str | None = None) -> Out | None:
         uid = new_uuid()
@@ -160,8 +169,12 @@ class Shortcut:
     def notify(self, *body):
         self.add("notification", {"WFNotificationActionBody": text(*body), "WFNotificationActionSound": False})
 
-    def plist(self, types: list, inputs: list | None = None, uses_input: bool = False) -> dict:
+    def plist(self, types: list, inputs: list | None = None, uses_input: bool = False,
+              quick_action_surfaces: list | None = None) -> dict:
+        """types: where the shortcut appears. "ActionExtension" = share sheet, "MenuBar" = the Shortcuts
+        menu in the Mac menu bar, "QuickActions" = Mac Quick Action (surfaces "Finder", "Services")."""
         return {
+            "WFQuickActionSurfaces": quick_action_surfaces or [],
             "WFWorkflowActions": self.actions,
             "WFWorkflowClientVersion": CLIENT_VERSION,
             "WFWorkflowMinimumClientVersion": 900,
@@ -245,7 +258,9 @@ def send_to_pc() -> tuple[Shortcut, dict]:
     sc.notify("Sent to ", pc_name.ref())
     inputs = ["WFGenericFileContentItem", "WFImageContentItem", "WFPDFContentItem", "WFAVAssetContentItem",
               "WFStringContentItem", "WFURLContentItem", "WFRichTextContentItem"]
-    return sc, sc.plist(["ActionExtension", "WFWorkflowTypeShowInSearch"], inputs, uses_input=True)
+    # Mac: right-click files in Finder → Quick Actions → DropTa (and the Services menu).
+    return sc, sc.plist(["ActionExtension", "QuickActions", "WFWorkflowTypeShowInSearch"], inputs,
+                        uses_input=True, quick_action_surfaces=["Finder", "Services"])
 
 
 def send_clipboard() -> tuple[Shortcut, dict]:
@@ -259,7 +274,7 @@ def send_clipboard() -> tuple[Shortcut, dict]:
     })
     sc.notify("Clipboard sent to ", pc_name.ref())
     sc.end_if(g)
-    return sc, sc.plist(["WFWorkflowTypeShowInSearch"])
+    return sc, sc.plist(["MenuBar", "WFWorkflowTypeShowInSearch"])  # Mac: in the menu bar
 
 
 def get_from_pc() -> tuple[Shortcut, dict]:
@@ -299,7 +314,7 @@ def get_from_pc() -> tuple[Shortcut, dict]:
     sc.add("previewdocument", {"WFInput": token(variable("Received"))})
     sc.end_if(received)
     sc.notify("Synced with ", pc_name.ref())
-    return sc, sc.plist(["WFWorkflowTypeShowInSearch"])
+    return sc, sc.plist(["MenuBar", "WFWorkflowTypeShowInSearch"])  # Mac: in the menu bar
 
 
 def main() -> None:

@@ -5,9 +5,9 @@ SyncTa needs **no app** on iPhone, iPad or Mac — just four shortcuts. They syn
 | Shortcut | Run it from | What it does |
 |---|---|---|
 | **SyncTa Pair** | Once, after `SyncTa pair` on Windows | Scans the QR code and saves the connection settings to iCloud Drive |
-| **DropTa** | Share sheet (Photos, Files, Safari…) | Sends files, photos and shared text (as a `.txt` file) to `Downloads` on Windows, keeping their names |
-| **CopyTa** | Back Tap, Action button, Control Center, widget | Sends the current clipboard text |
-| **GetTa** | Tap, Back Tap or an automation | Copies the Windows clipboard and downloads queued files: photos and videos to **Photos**, everything else to `iCloud Drive/Shortcuts/SyncTa/Inbox`. Then shows a preview whose share button can save anywhere else (*Save to Files*) |
+| **DropTa** | Share sheet (Photos, Files, Safari…); on a Mac also Finder → right-click → Quick Actions | Sends files, photos and shared text (as a `.txt` file) to `Downloads` on Windows, keeping their names |
+| **CopyTa** | Back Tap, Action button, Control Center, widget; on a Mac the menu bar | Sends the current clipboard text |
+| **GetTa** | Tap, Back Tap or an automation; on a Mac the menu bar | Copies the Windows clipboard and downloads queued files: photos and videos to **Photos**, everything else to `iCloud Drive/Shortcuts/SyncTa/Inbox`. Then shows a preview whose share button can save anywhere else (*Save to Files*) |
 
 Shortcut icons use Apple's built-in glyphs in dark grey (Shortcuts doesn't allow custom images). The first time **GetTa** saves a photo, iOS asks for access to Photos.
 
@@ -18,12 +18,17 @@ Shortcut icons use Apple's built-in glyphs in dark grey (Shortcuts doesn't allow
 
 The shortcuts sync to your other Apple devices through iCloud, and so does the pairing.
 
-### Signing them yourself (maintainers, or to use your own build)
+No Mac is needed to install them: every release carries the signed files.
 
-Apple only imports signed shortcuts, and signing needs a Mac signed in to iCloud, so GitHub Actions can't do it. The repository generates the shortcuts (`tools/make-shortcuts.py` → `shortcuts/unsigned/`):
+### Signing (maintainers)
 
-- `./shortcuts/sign.sh`: sign them into `shortcuts/signed/`, then double-click to add on the Mac or AirDrop them to an iPhone/iPad.
-- `./shortcuts/release.sh v0.1.0`: sign the shortcuts of a release and attach them to it (needs the GitHub CLI, `gh`).
+Apple only imports signed shortcuts, and signing needs a Mac signed in to iCloud, so GitHub Actions can't do it. Instead, the signed files are committed to `shortcuts/signed/` and every release attaches them. A Mac is only needed when the shortcuts change:
+
+1. Change `tools/make-shortcuts.py`, run `python tools/make-shortcuts.py`, and commit `shortcuts/unsigned/` (CI fails if they don't match). The output is deterministic.
+2. On a Mac: `./shortcuts/release.sh`. It signs the files, records which sources they came from (`shortcuts/signed/SOURCE.sha256`) and opens a pull request. CI warns while the signed copies are older than the sources.
+3. Tag the release as usual.
+
+`./shortcuts/sign.sh` alone signs into `shortcuts/signed/` without committing, to try a build: double-click to add on the Mac, or AirDrop to an iPhone or iPad.
 
 ### First run: iOS asks before sending anything
 

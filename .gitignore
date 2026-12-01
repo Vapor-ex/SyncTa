@@ -6,7 +6,6 @@
 .env
 
 # Local build output
-shortcuts/signed/
 dist/
 *.pfx
 __pycache__/
