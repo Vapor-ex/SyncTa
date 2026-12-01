@@ -13,7 +13,7 @@ Shortcut icons use Apple's built-in glyphs in dark grey (Shortcuts doesn't allow
 
 ## Install the ready-made shortcuts (recommended)
 
-1. On your iPhone, iPad or Mac, open the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) and download **SyncTa Pair**, **DropTa**, **CopyTa** and **GetTa** (`.shortcut` files). Tap each one to add it.
+1. On your iPhone, iPad or Mac, open [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/) (or scan the small QR code in the pairing window) and tap **Add** for **SyncTa Pair**, **DropTa**, **CopyTa** and **GetTa**. Each opens the Shortcuts app at **Add Shortcut**. The signed `.shortcut` files on the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) work too.
 2. On Windows run `SyncTa pair`, then run **SyncTa Pair** on the iPhone and scan the QR code.
 
 The shortcuts sync to your other Apple devices through iCloud, and so does the pairing.
@@ -27,6 +27,7 @@ Apple only imports signed shortcuts, and signing needs a Mac signed in to iCloud
 1. Change `tools/make-shortcuts.py`, run `python tools/make-shortcuts.py`, and commit `shortcuts/unsigned/` (CI fails if they don't match). The output is deterministic.
 2. On a Mac: `./shortcuts/release.sh`. It signs the files, records which sources they came from (`shortcuts/signed/SOURCE.sha256`) and opens a pull request. CI warns while the signed copies are older than the sources.
 3. Tag the release as usual.
+4. Update the iCloud links: on an iPhone or Mac with the new shortcuts, long-press each → **Share → Copy iCloud Link**, and replace the ids in `docs/index.html` and the README. iCloud links are snapshots, so the old ones keep serving the old version.
 
 `./shortcuts/sign.sh` alone signs into `shortcuts/signed/` without committing, to try a build: double-click to add on the Mac, or AirDrop to an iPhone or iPad.
 

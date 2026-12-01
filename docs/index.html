@@ -43,6 +43,14 @@
   .next b { color: var(--text); }
   footer { margin-top: 28px; text-align: center; font-size: 14px; }
   footer a { color: var(--muted); }
+  a.add.done { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .steps { margin: 0 4px 14px; padding: 0; list-style: none; color: var(--muted); font-size: 15px; }
+  .steps li { padding: 2px 0; display: block; }
+  .steps li + li { border-top: none; }
+  .steps b { color: var(--text); }
+  .desktop { display: none; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: var(--card);
+             border: 1px solid var(--line); font-size: 15px; }
+  .fallback { margin-top: 8px; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -57,33 +65,55 @@
       </g>
     </svg>
     <h1>Get the shortcuts</h1>
-    <p>Tap <b>Add</b> on each, then <b>Add Shortcut</b>.</p>
+    <p>Four shortcuts, about a minute.</p>
   </header>
 
-  <!-- Install links. Prefer iCloud links (https://www.icloud.com/shortcuts/…): they open the Shortcuts
-       app directly. Until then, the signed files from the latest GitHub release. -->
-  <ol>
+  <p class="desktop" id="desktop">Open this page on your <b>iPhone, iPad or Mac</b>: scan the small QR code in the
+    SyncTa pairing window with the Camera app.</p>
+
+  <ul class="steps">
+    <li>1. Tap <b>Add</b>. The Shortcuts app opens.</li>
+    <li>2. Tap <b>Add Shortcut</b>, then come back here.</li>
+    <li>3. Repeat for the next one.</li>
+  </ul>
+
+  <!-- iCloud links open the Shortcuts app at "Add Shortcut". They are snapshots: when the shortcuts change,
+       share them again from the Shortcuts app and replace the ids here (signed files are also attached to
+       every GitHub release). -->
+  <ol id="list">
     <li>
       <div class="text"><div class="name">SyncTa Pair</div><div class="what">Scans the pairing code, once</div></div>
-      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/SyncTa.Pair.shortcut">Add</a>
+      <a class="add" href="https://www.icloud.com/shortcuts/b6493dc5e687486ea444b2ca707ca23b">Add</a>
     </li>
     <li>
       <div class="text"><div class="name">DropTa</div><div class="what">Send photos and files to Windows</div></div>
-      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/DropTa.shortcut">Add</a>
+      <a class="add" href="https://www.icloud.com/shortcuts/b30cb6517871431ba362ec077ecd5955">Add</a>
     </li>
     <li>
       <div class="text"><div class="name">CopyTa</div><div class="what">Send your clipboard to Windows</div></div>
-      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/CopyTa.shortcut">Add</a>
+      <a class="add" href="https://www.icloud.com/shortcuts/f62123e835374b29ba5ee653523d40cb">Add</a>
     </li>
     <li>
       <div class="text"><div class="name">GetTa</div><div class="what">Get the Windows clipboard and files</div></div>
-      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/GetTa.shortcut">Add</a>
+      <a class="add" href="https://www.icloud.com/shortcuts/dbcb400e76f84bc89c3be515c0fa1a54">Add</a>
     </li>
   </ol>
 
   <p class="next"><b>Next:</b> run <b>SyncTa Pair</b> and scan the large code in the pairing window on Windows.</p>
 
-  <footer><a href="https://github.com/Vapor-ex/SyncTa#set-up-about-5-minutes">Full setup guide</a></footer>
+  <footer>
+    <a href="https://github.com/Vapor-ex/SyncTa#set-up-about-5-minutes">Full setup guide</a>
+    <p class="fallback">Links not opening? Download the signed files from the
+      <a href="https://github.com/Vapor-ex/SyncTa/releases/latest">latest release</a> instead.</p>
+  </footer>
 </main>
+<script>
+  // Tick off each shortcut once its link was opened (only in this browser; nothing is sent anywhere).
+  for (const a of document.querySelectorAll("a.add")) {
+    a.addEventListener("click", () => { a.classList.add("done"); a.textContent = "Opened \u2713"; });
+  }
+  // On Windows, Android or Linux the links can't add anything: say where to open the page.
+  if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) document.getElementById("desktop").style.display = "block";
+</script>
 </body>
 </html>
