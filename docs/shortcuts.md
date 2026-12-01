@@ -1,0 +1,96 @@
+# Apple-side setup (Shortcuts)
+
+Syncta needs **no app** on iPhone, iPad or Mac — just four shortcuts. Build them once (≈10 minutes); they sync to your other devices through iCloud. Signed one-tap versions will be attached to a future release.
+
+| Shortcut | Run it from | What it does |
+|---|---|---|
+| **Syncta Pair** | Once, after `syncta pair` on the PC | Scans the QR code and saves the connection settings to iCloud Drive |
+| **Send to PC** | Share sheet (Photos, Files, Safari…) | Sends files and photos; shared text goes to the PC clipboard |
+| **Send Clipboard to PC** | Back Tap, Action button, Control Center, widget | Sends the current clipboard |
+| **Get from PC** | Tap, Back Tap or an automation | Copies the PC clipboard and downloads queued files |
+
+Values in `«…»` are variables you pick from the *Variables* list in the Shortcuts editor.
+
+---
+
+## 1. Syncta Pair
+
+1. **Scan QR or Barcode**
+2. **Get Dictionary from** `«QR/Barcode»`
+3. **If** `«Dictionary»` → *Get Value for* `syncta` **has any value**
+4. → **Save File**: `«QR/Barcode»` (the text) → turn off *Ask Where to Save*, set *Destination Path* to `Syncta/config.json`, turn on *Overwrite If File Exists*.
+   This saves into `iCloud Drive/Shortcuts/Syncta/config.json`, which all other shortcuts read — and which your other Apple devices receive through iCloud.
+5. → **Get Dictionary Value** `host` from `«Dictionary»` and **Get Dictionary Value** `setup`
+6. → **Open URLs**: `http://«host»:«setup»/ca.cer`
+7. → **Show Alert**: *Paired. Install the certificate: Settings → General → VPN & Device Management → Syncta Local CA → Install. Then Settings → General → About → Certificate Trust Settings → turn on Syncta Local CA.*
+8. **Otherwise** → **Show Alert**: *That is not a Syncta pairing code.*
+
+On a **Mac**, open the downloaded `Syncta-Local-CA.cer`, and in Keychain Access set *Syncta Local CA → Trust → Always Trust*.
+
+## Common start (used by the next three shortcuts)
+
+Begin each of the following shortcuts with these four actions:
+
+1. **Get File** from Shortcuts folder, path `Syncta/config.json` (turn on *Error If Not Found*)
+2. **Get Dictionary from** `«File»`
+3. **Text**: `https://«Dictionary.host»:«Dictionary.port»/api/v1` → rename the variable to **Base**
+4. **Text**: `Bearer «Dictionary.token»` → rename the variable to **Auth**
+
+Every **Get Contents of URL** below gets a header `Authorization` = `«Auth»`.
+
+## 2. Send to PC
+
+Shortcut details → turn on **Show in Share Sheet**; accepted types: Images, Files, PDFs, Media, Text, URLs, Rich Text.
+
+1. *Common start*
+2. **Repeat with Each** item in `«Shortcut Input»`
+3. → **If** `«Repeat Item»` *is* Text (or URL)
+4. →→ **Get Contents of URL** `«Base»/clipboard` — Method **POST**, header `Authorization`, Request Body **JSON**: key `text` (Text) = `«Repeat Item»`
+5. → **Otherwise**
+6. →→ **Get Contents of URL** `«Base»/files` — Method **POST**, header `Authorization`, Request Body **Form**: key `file` (type **File**) = `«Repeat Item»`
+7. → **End If**
+8. **End Repeat**
+9. **Show Notification**: *Sent to «Dictionary.name»*
+
+## 3. Send Clipboard to PC
+
+1. *Common start*
+2. **Get Clipboard**
+3. **If** `«Clipboard»` *has any value*
+4. → **If** `«Clipboard»` *is* Image
+5. →→ **Get Contents of URL** `«Base»/files` — POST, header `Authorization`, Form: `file` (File) = `«Clipboard»`
+6. → **Otherwise**
+7. →→ **Get Contents of URL** `«Base»/clipboard` — POST, header `Authorization`, JSON: `text` = `«Clipboard»`
+8. → **End If**
+9. → **Show Notification**: *Clipboard sent*
+10. **End If**
+
+Tip: turn on **Settings → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**, and when iOS asks for clipboard access, choose **Always Allow** for this shortcut.
+
+Bind it to a gesture: **Settings → Accessibility → Touch → Back Tap → Double Tap → Send Clipboard to PC**.
+
+## 4. Get from PC
+
+1. *Common start*
+2. **Get Contents of URL** `«Base»/clipboard` — GET, header `Authorization`
+3. **If** `«Contents of URL»` *has any value* → **Copy to Clipboard** `«Contents of URL»` → **End If**
+   (The PC returns nothing when its clipboard is empty or holds a password-manager copy.)
+4. **Get Contents of URL** `«Base»/queue` — GET, header `Authorization` → rename to **Queue**
+5. **Repeat with Each** item in `«Queue»`
+6. → **Get Dictionary Value** `name` from `«Repeat Item»`
+7. → **URL Encode** `«Dictionary Value»`
+8. → **Get Contents of URL** `«Base»/queue/«URL Encoded Text»` — GET, header `Authorization`
+9. → **If** `«Contents of URL»` *is* Image → **Save to Photo Album** → **Otherwise** → **Save File** (turn off *Ask Where to Save*, path `Syncta/Inbox/`) → **End If**
+10. → **Get Contents of URL** `«Base»/queue/«URL Encoded Text»` — Method **DELETE**, header `Authorization`
+11. **End Repeat**
+12. **Show Notification**: *Received «Count of Queue» item(s) from «Dictionary.name»*
+
+### Fetch automatically
+
+**Shortcuts → Automation → New Automation → Wi-Fi** → choose your home network → *Run Immediately* → run **Get from PC**. Add a second automation for your laptop hotspot if you use one. On iPhone, Back Tap (Triple Tap) or the Action button also work well.
+
+## Troubleshooting
+
+- **"The certificate for this server is invalid"** — the certificate is installed but not trusted: Settings → General → About → Certificate Trust Settings.
+- **"Could not connect"** — the PC and device must be on the same network (Wi-Fi or the iPhone's hotspot), Syncta must be running (`syncta status`), and Windows Firewall must allow it on private networks. If `.local` names don't resolve on your network, edit `iCloud Drive/Shortcuts/Syncta/config.json` and replace `host` with one of the addresses listed under `ips`.
+- **401 Unauthorized** — re-run *Syncta Pair* (the token on the PC changed).

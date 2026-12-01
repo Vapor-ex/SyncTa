@@ -1,0 +1,47 @@
+[package]
+name = "syncta"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Share files and clipboard between Windows and iPhone, iPad and Mac on your local network — no app needed on Apple devices."
+repository = "https://github.com/Vapor-ex/syncta"
+readme = "README.md"
+keywords = ["clipboard", "file-transfer", "shortcuts", "windows", "ios"]
+categories = ["command-line-utilities", "network-programming"]
+
+[dependencies]
+anyhow = "1"
+axum = { version = "0.8", features = ["multipart"] }
+axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+dirs = "5"
+futures-util = "0.3"
+local-ip-address = "0.6"
+mime_guess = "2"
+percent-encoding = "2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+rand = "0.8"
+rcgen = "0.13"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+time = { version = "0.3", features = ["macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "net", "io-util", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+clipboard-win = "5"
+winreg = "0.52"
+windows-sys = { version = "0.59", features = ["Win32_System_Console"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

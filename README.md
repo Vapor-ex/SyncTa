@@ -1,0 +1,95 @@
+# Syncta
+
+Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** on the same Wi-Fi or hotspot — with **no app to install on Apple devices**. The Apple side is a handful of Shortcuts.
+
+- **Tiny Windows background app** — one 3 MB executable, ~17 MB of RAM, no Docker, no runtime.
+- **iPhone/iPad/Mac → PC:** share sheet → *Send to PC* (photos, files, text), or Back Tap → *Send Clipboard to PC*.
+- **PC → iPhone/iPad/Mac:** right-click a file → *Send to iPhone / Mac*, then *Get from PC* (or let an automation fetch it when you get home). *Get from PC* also copies the PC's clipboard to the device.
+- **Encrypted** with HTTPS from a local certificate authority that is restricted to `.local` names and private IP ranges, plus a per-PC secret token.
+- **No typing addresses** — pair by scanning a QR code; pairing on one Apple device syncs to the others through iCloud.
+- **Private clipboard respected** — content that password managers mark as private is never shared.
+
+> Status: **early (v0.1)**. The Windows app and API are working and tested; the Shortcuts are documented step by step in [docs/shortcuts.md](docs/shortcuts.md) and will ship as signed, one-tap installs in a later release.
+
+## How it works
+
+```
+ iPhone / iPad / Mac                         Windows PC
+┌────────────────────┐   HTTPS (LAN/hotspot)   ┌──────────────────────────┐
+│ Shortcuts:         │ ──────────────────────▶ │ syncta.exe (background)  │
+│  Send to PC        │   pc-name.local:47230   │  • clipboard  ⇄          │
+│  Send Clipboard    │ ◀────────────────────── │  • received files        │
+│  Get from PC       │                         │  • queue (right-click)   │
+│  Syncta Pair       │ ── http :47231 ───────▶ │  • CA certificate        │
+└────────────────────┘   (certificate only)    └──────────────────────────┘
+```
+
+Apple devices can't run background listeners without an app, so delivery to them is **pull-based**: the *Get from PC* shortcut fetches the queue and clipboard when you tap it, use Back Tap, or when an automation fires (for example *When I join my home Wi-Fi*).
+
+## Install (Windows)
+
+1. Download `syncta.exe` from the [latest release](https://github.com/Vapor-ex/syncta/releases) and put it somewhere permanent, e.g. `C:\Program Files\Syncta` or `E:\Apps\Syncta`.
+2. In a terminal: `syncta install` — starts Syncta at sign-in and adds **Send to iPhone / Mac** to the right-click menu (Windows 11: under *Show more options*).
+3. Start it once: `syncta run` (or sign out and in). When Windows Firewall asks, allow **Private networks**.
+4. Pair: `syncta pair` opens a QR code in your browser.
+
+> The executable is not code-signed yet, so SmartScreen may warn on first run.
+
+## Set up your Apple devices
+
+See **[docs/shortcuts.md](docs/shortcuts.md)**: build the four shortcuts (≈10 minutes, once), scan the QR code with *Syncta Pair*, and trust the certificate. Because the settings live in iCloud Drive, your other Apple devices are paired automatically.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `syncta run` | Run the background server (default) |
+| `syncta pair` | Show the pairing QR code (starts the server if needed) |
+| `syncta send <files…>` | Queue files for your Apple devices |
+| `syncta status` | Addresses, settings and queued files |
+| `syncta install` / `uninstall` | Sign-in startup and right-click menu (per user, no admin) |
+
+Files from Apple devices are saved to `Downloads\Syncta`. Settings: `%APPDATA%\Syncta`. Logs: `%LOCALAPPDATA%\Syncta\logs`.
+
+## Security model
+
+- The API listens on your local networks only and requires a 256-bit bearer token, shared through the pairing QR code.
+- TLS uses a CA generated on your PC. Its certificate carries **X.509 name constraints** — it can only vouch for `.local`, this PC's name and private IP ranges — so trusting it on your iPhone cannot let anyone impersonate real websites.
+- Port 47231 is plain HTTP and serves only the CA certificate and an instructions page. The pairing page (which contains the token) is only served to the PC itself.
+- Clipboard content flagged by password managers (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`) is never sent.
+
+## API
+
+All routes require `Authorization: Bearer <token>`. Base URL: `https://<pc-name>.local:47230/api/v1`.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/ping` | Name and version |
+| GET | `/clipboard` | PC clipboard text (`204` + `X-Syncta-Reason: empty \| private` when nothing to share) |
+| POST | `/clipboard` | Set PC clipboard — `text/plain` body or JSON `{"text": "…"}` |
+| POST | `/files` | Upload — `multipart/form-data` (any file fields) or raw body with `?name=` |
+| GET | `/queue` | Files queued for Apple devices: `[{"name", "size"}]` |
+| GET | `/queue/{name}` | Download a queued file |
+| DELETE | `/queue/{name}` | Remove it after downloading |
+
+## Roadmap
+
+- [x] Windows background app: HTTPS API, clipboard, file receive, send queue, right-click menu, QR pairing
+- [ ] Signed one-tap Shortcuts in releases (iCloud links)
+- [ ] Notifications on the PC when something arrives; tray icon
+- [ ] Mac launch agent for fully automatic clipboard sync (and Universal Clipboard on to iPhone)
+- [ ] Folder sending, images on the clipboard, native Windows 11 context menu
+- [ ] Optional: offer AirPlay mirroring ([UxPlay](https://github.com/FDH2/UxPlay)) when an iPhone is plugged in
+
+## Building
+
+```powershell
+cargo build --release      # target\release\syncta.exe
+cargo test
+```
+
+Requires Rust (stable) and the MSVC build tools.
+
+## License
+
+[MIT](LICENSE). Syncta is not affiliated with Apple Inc. iPhone, iPad, Mac and AirDrop are trademarks of Apple Inc.
