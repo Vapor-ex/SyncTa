@@ -48,7 +48,7 @@ pub fn ensure(hostname: &str, ips: &[Ipv4Addr]) -> Result<TlsMaterial> {
         ),
         _ => {
             let key = KeyPair::generate()?;
-            let cn = format!("Syncta Local CA ({hostname})");
+            let cn = format!("SyncTa Local CA ({hostname})");
             fs::write(&key_path, key.serialize_pem())?;
             fs::write(&cn_path, &cn)?;
             (key, cn)
@@ -166,7 +166,7 @@ mod tests {
     #[test]
     fn issues_chain_for_host_and_ips() {
         let key = KeyPair::generate().unwrap();
-        let ca = ca_params("Syncta Test CA", "TESTPC")
+        let ca = ca_params("SyncTa Test CA", "TESTPC")
             .unwrap()
             .self_signed(&key)
             .unwrap();
@@ -182,11 +182,11 @@ mod tests {
     #[test]
     fn regenerated_ca_keeps_same_subject_and_key() {
         let key = KeyPair::generate().unwrap();
-        let a = ca_params("Syncta Local CA (X)", "X")
+        let a = ca_params("SyncTa Local CA (X)", "X")
             .unwrap()
             .self_signed(&key)
             .unwrap();
-        let b = ca_params("Syncta Local CA (X)", "X")
+        let b = ca_params("SyncTa Local CA (X)", "X")
             .unwrap()
             .self_signed(&key)
             .unwrap();

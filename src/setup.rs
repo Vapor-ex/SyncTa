@@ -61,14 +61,14 @@ pub fn pairing_payload(cfg: &Config, fingerprint: &str) -> serde_json::Value {
 
 async fn index(State(s): State<Arc<SetupState>>) -> Html<String> {
     Html(page(
-        "Syncta",
+        "SyncTa",
         &format!(
             r#"<p>This is <b>{name}</b>. To finish pairing an iPhone, iPad or Mac, install this computer's certificate:</p>
 <p><a class="btn" href="/ca.cer">Download certificate</a></p>
 <ol>
-<li><b>iPhone / iPad:</b> Settings → General → VPN &amp; Device Management → install “Syncta Local CA”.
+<li><b>iPhone / iPad:</b> Settings → General → VPN &amp; Device Management → install “SyncTa Local CA”.
  Then Settings → General → About → Certificate Trust Settings → turn it on.</li>
-<li><b>Mac:</b> open the downloaded file, then in Keychain Access set “Syncta Local CA” to <i>Always Trust</i>.</li>
+<li><b>Mac:</b> open the downloaded file, then in Keychain Access set “SyncTa Local CA” to <i>Always Trust</i>.</li>
 </ol>
 <p class="small">Certificate fingerprint (SHA-256):<br><code>{fp}</code><br>
 It can only vouch for <code>.local</code> names and private network addresses, never public websites.</p>"#,
@@ -84,7 +84,7 @@ async fn ca_cert(State(s): State<Arc<SetupState>>) -> Response {
             (header::CONTENT_TYPE, "application/x-x509-ca-cert"),
             (
                 header::CONTENT_DISPOSITION,
-                "attachment; filename=\"Syncta-Local-CA.cer\"",
+                "attachment; filename=\"SyncTa-Local-CA.cer\"",
             ),
         ],
         s.ca_der.clone(),
@@ -168,7 +168,7 @@ pub fn open_pairing_page() -> Result<()> {
         });
         if !ready {
             anyhow::bail!(
-                "Syncta did not start; see the log in {}",
+                "SyncTa did not start; see the log in {}",
                 config::log_dir().display()
             );
         }

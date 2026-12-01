@@ -5,10 +5,10 @@
 //! | Method | Path                       | Purpose                                             |
 //! |--------|----------------------------|-----------------------------------------------------|
 //! | GET    | /api/v1/ping               | Check connection, returns name and version          |
-//! | GET    | /api/v1/clipboard          | PC clipboard text (204 if empty or private)         |
-//! | POST   | /api/v1/clipboard          | Set PC clipboard (text body or JSON `{"text":…}`)   |
+//! | GET    | /api/v1/clipboard          | Windows clipboard text (204 if empty or private)    |
+//! | POST   | /api/v1/clipboard          | Set Windows clipboard (text or JSON `{"text":…}`)  |
 //! | POST   | /api/v1/files              | Upload files (multipart form, or raw body + ?name=) |
-//! | GET    | /api/v1/queue              | Files queued on the PC for Apple devices            |
+//! | GET    | /api/v1/queue              | Files queued on Windows for Apple devices           |
 //! | GET    | /api/v1/queue/{name}       | Download a queued file                              |
 //! | DELETE | /api/v1/queue/{name}       | Remove a queued file after downloading it           |
 
@@ -128,7 +128,7 @@ async fn serve(cfg: Config, tls: tls::TlsMaterial) -> Result<()> {
             failures += 1;
             warn!(%addr, error = %e, "listener stopped");
             if failures == total {
-                error!("no listener could start; is Syncta already running?");
+                error!("no listener could start; is SyncTa already running?");
                 anyhow::bail!(
                     "could not listen on ports {} / {}: {e}",
                     cfg.https_port,
@@ -189,7 +189,7 @@ async fn ping(State(state): State<Shared>) -> Json<serde_json::Value> {
 
 fn clipboard_disabled() -> Option<Response> {
     (!config::current().share_clipboard)
-        .then(|| (StatusCode::NO_CONTENT, [("X-Syncta-Reason", "disabled")]).into_response())
+        .then(|| (StatusCode::NO_CONTENT, [("X-SyncTa-Reason", "disabled")]).into_response())
 }
 
 async fn get_clipboard() -> Response {
@@ -201,10 +201,10 @@ async fn get_clipboard() -> Response {
             ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], text).into_response()
         }
         Ok(Ok(ClipText::Empty)) => {
-            (StatusCode::NO_CONTENT, [("X-Syncta-Reason", "empty")]).into_response()
+            (StatusCode::NO_CONTENT, [("X-SyncTa-Reason", "empty")]).into_response()
         }
         Ok(Ok(ClipText::Private)) => {
-            (StatusCode::NO_CONTENT, [("X-Syncta-Reason", "private")]).into_response()
+            (StatusCode::NO_CONTENT, [("X-SyncTa-Reason", "private")]).into_response()
         }
         Ok(Err(e)) => internal(e),
         Err(e) => internal(e.into()),
@@ -355,11 +355,11 @@ fn part_path(dir: &std::path::Path) -> std::path::PathBuf {
     dir.join(format!(".syncta-{}.part", config::new_token()))
 }
 
-/// Name for an upload that arrived without one, e.g. "Syncta 2026-12-01 19-17-23".
+/// Name for an upload that arrived without one, e.g. "SyncTa 2026-12-01 19-17-23".
 fn default_upload_name() -> String {
     let now = time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
     format!(
-        "Syncta {:04}-{:02}-{:02} {:02}-{:02}-{:02}",
+        "SyncTa {:04}-{:02}-{:02} {:02}-{:02}-{:02}",
         now.year(),
         u8::from(now.month()),
         now.day(),

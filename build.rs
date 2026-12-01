@@ -1,4 +1,4 @@
-//! Embeds the app icon and version details into syncta.exe on Windows builds.
+//! Embeds the app icon and version details into SyncTa.exe on Windows builds.
 //! The icon is regenerated with `python tools/make-icons.py`.
 
 fn main() {
@@ -8,9 +8,9 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("assets/syncta.ico")
-        .set("ProductName", "Syncta")
+        .set("ProductName", "SyncTa")
         // Windows shows FileDescription as the app name in notifications, so keep it short.
-        .set("FileDescription", "Syncta")
+        .set("FileDescription", "SyncTa")
         .set(
             "Comments",
             "Files and clipboard between Windows and iPhone, iPad and Mac",

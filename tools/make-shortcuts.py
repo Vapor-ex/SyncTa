@@ -1,4 +1,4 @@
-"""Generate Syncta's Apple Shortcuts as unsigned .shortcut files (XML property lists).
+"""Generate SyncTa's Apple Shortcuts as unsigned .shortcut files (XML property lists).
 
     python tools/make-shortcuts.py          -> shortcuts/unsigned/*.shortcut
 
@@ -8,20 +8,20 @@ Shortcuts app (as encoded by the open-source Cherri compiler): actions reference
 output by UUID, and text with variables is a WFTextTokenString whose U+FFFC placeholders are
 mapped in attachmentsByRange by UTF-16 offset.
 
-All four shortcuts read their connection settings from iCloud Drive/Shortcuts/Syncta/config.json,
-which "Syncta Pair" writes from the PC's pairing QR code (see src/setup.rs: pairing_payload).
+All four shortcuts read their connection settings from iCloud Drive/Shortcuts/SyncTa/config.json,
+which "SyncTa Pair" writes from the pairing QR code on Windows (see src/setup.rs: pairing_payload).
 """
 import plistlib
 import uuid
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "shortcuts" / "unsigned"
-CONFIG_PATH = "Syncta/config.json"
+CONFIG_PATH = "SyncTa/config.json"
 OBJ = "￼"  # placeholder character for an inline variable
 
 CLIENT_VERSION = "5114.0.8.3"  # Shortcuts on iOS/macOS 27.2
 # Shortcuts icons can only use Apple's glyphs and colour palette (no custom images). Dark grey with a
-# white glyph is the closest match to the Syncta app tile. Values from the Cherri compiler's tables
+# white glyph is the closest match to the SyncTa app tile. Values from the Cherri compiler's tables
 # (RGBA): "darkgray" = 255, "gray" = 3031607807.
 ICON_COLOR = 255
 GLYPHS = {"paperAirplane": 59836, "clipboard": 59711, "downloadArrow": 59693, "QRCode": 59819}
@@ -134,16 +134,16 @@ class Shortcut:
         """Read config.json and build the API base URL and Authorization header value."""
         f = self.add("documentpicker.open", {
             "WFGetFilePath": text(CONFIG_PATH), "WFFileErrorIfNotFound": True, "WFShowFilePicker": False,
-        }, "Syncta Config File")
-        cfg = self.add("detect.dictionary", {"WFInput": token(f.ref())}, "Syncta Config")
-        host = self.value(cfg.ref(), "host", "PC Host")
-        port = self.value(cfg.ref(), "port", "PC Port")
-        tok = self.value(cfg.ref(), "token", "PC Token")
-        name = self.value(cfg.ref(), "name", "PC Name")
+        }, "SyncTa Config File")
+        cfg = self.add("detect.dictionary", {"WFInput": token(f.ref())}, "SyncTa Config")
+        host = self.value(cfg.ref(), "host", "Windows Host")
+        port = self.value(cfg.ref(), "port", "Windows Port")
+        tok = self.value(cfg.ref(), "token", "Windows Token")
+        name = self.value(cfg.ref(), "name", "Windows Name")
         base = self.add("gettext", {
             "WFTextActionText": text("https://", host.ref(), ":", port.ref(), "/api/v1"),
-        }, "Syncta API")
-        auth = self.add("gettext", {"WFTextActionText": text("Bearer ", tok.ref())}, "Syncta Auth")
+        }, "SyncTa API")
+        auth = self.add("gettext", {"WFTextActionText": text("Bearer ", tok.ref())}, "SyncTa Auth")
         return name, base, auth
 
     def request(self, base: Out, auth: Out, path: tuple, method: str = "GET", body: dict | None = None,
@@ -182,10 +182,10 @@ def syncta_pair() -> tuple[Shortcut, dict]:
     # On iPhone the scan result also carries an image of the code, and "Get Dictionary from Input"
     # parses that image's metadata ({Exif}, PixelWidth, ...) instead of the JSON. Take the text first.
     qr_text = sc.add("gettext", {"WFTextActionText": text(code.ref())}, "QR Text")
-    # Recognise a Syncta code by its "syncta" key. "Has any value" (condition 100) needs no extra
+    # Recognise a SyncTa code by its "syncta" key. "Has any value" (condition 100) needs no extra
     # parameter; a "contains" condition left Shortcuts asking to "choose a value for each parameter".
     data = sc.add("detect.dictionary", {"WFInput": token(qr_text.ref())}, "Pairing Data")
-    marker = sc.value(data.ref(), "syncta", "Syncta Marker")
+    marker = sc.value(data.ref(), "syncta", "SyncTa Marker")
     g = sc.if_has_value(marker.ref())
     # Save File names a text item by its type (".txt"), ignoring the ".json" in the path, so the
     # other shortcuts couldn't find config.json. Name it explicitly, without an added extension.
@@ -197,25 +197,25 @@ def syncta_pair() -> tuple[Shortcut, dict]:
         "WFInput": token(named.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
         "WFSaveFileOverwrite": True, "WFAskWhereToSave": False,
     })
-    host = sc.value(data.ref(), "host", "PC Host")
+    host = sc.value(data.ref(), "host", "Windows Host")
     setup = sc.value(data.ref(), "setup", "Setup Port")
-    name = sc.value(data.ref(), "name", "PC Name")
+    name = sc.value(data.ref(), "name", "Windows Name")
     url = sc.add("gettext", {"WFTextActionText": text("http://", host.ref(), ":", setup.ref(), "/ca.cer")}, "Certificate URL")
     sc.add("openurl", {"WFInput": token(url.ref()), "Show-WFInput": True})
     sc.add("alert", {
         "WFAlertActionTitle": text("Paired with ", name.ref()),
         "WFAlertActionMessage": text(
             "Now trust the certificate that just downloaded:\n"
-            "1. Settings → General → VPN & Device Management → Syncta Local CA → Install\n"
-            "2. Settings → General → About → Certificate Trust Settings → turn on Syncta Local CA\n\n"
+            "1. Settings → General → VPN & Device Management → SyncTa Local CA → Install\n"
+            "2. Settings → General → About → Certificate Trust Settings → turn on SyncTa Local CA\n\n"
             "On a Mac: open the downloaded file and set it to Always Trust in Keychain Access."
         ),
         "WFAlertActionCancelButtonShown": False,
     })
     sc.otherwise(g)
     sc.add("alert", {
-        "WFAlertActionTitle": text("Not a Syncta code"),
-        "WFAlertActionMessage": text("Run `syncta pair` on your PC and scan the QR code it shows."),
+        "WFAlertActionTitle": text("Not a SyncTa code"),
+        "WFAlertActionMessage": text("Run `SyncTa pair` on Windows and scan the QR code it shows."),
         "WFAlertActionCancelButtonShown": False,
     })
     sc.end_if(g)
@@ -226,8 +226,8 @@ def send_to_pc() -> tuple[Shortcut, dict]:
     sc = Shortcut("DropTa", "paperAirplane")
     pc_name, base, auth = sc.connection()
     loop = sc.repeat_each(SHORTCUT_INPUT)
-    # A file-typed *Form* field arrived on the PC without the file part (0-byte upload), so send
-    # the item itself as the request body and pass its original name in the URL. The PC adds an
+    # A file-typed *Form* field arrived on Windows without the file part (0-byte upload), so send
+    # the item itself as the request body and pass its original name in the URL. Windows adds an
     # extension from the content if the name has none (e.g. IMG_1234 -> IMG_1234.heic).
     base_name = sc.add("properties.files", {
         "WFInput": token(variable("Repeat Item")), "WFContentItemPropertyName": "Name",
@@ -265,7 +265,7 @@ def send_clipboard() -> tuple[Shortcut, dict]:
 def get_from_pc() -> tuple[Shortcut, dict]:
     sc = Shortcut("GetTa", "downloadArrow")
     pc_name, base, auth = sc.connection()
-    clip = sc.request(base, auth, ("/clipboard",), output="PC Clipboard")
+    clip = sc.request(base, auth, ("/clipboard",), output="Windows Clipboard")
     g = sc.if_has_value(clip.ref())
     sc.add("setclipboard", {"WFInput": token(clip.ref())})
     sc.end_if(g)
@@ -280,14 +280,14 @@ def get_from_pc() -> tuple[Shortcut, dict]:
     named = sc.add("setitemname", {
         "WFInput": token(item.ref()), "WFName": text(file_name.ref()), "WFDontIncludeFileExtension": True,
     }, "Named File")
-    # Photos and videos go to the Photos app; other files to iCloud Drive/Shortcuts/Syncta/Inbox.
-    # The PC marks media in the queue listing, so this is a "has any value" check, not a type test.
+    # Photos and videos go to the Photos app; other files to iCloud Drive/Shortcuts/SyncTa/Inbox.
+    # Windows marks media in the queue listing, so this is a "has any value" check, not a type test.
     media = sc.if_has_value(is_media.ref())
     sc.add("savetocameraroll", {"WFInput": token(named.ref())})
     sc.otherwise(media)
     sc.add("documentpicker.save", {
         "WFInput": token(named.ref()),
-        "WFFileDestinationPath": text("Syncta/Inbox/", file_name.ref()),
+        "WFFileDestinationPath": text("SyncTa/Inbox/", file_name.ref()),
         "WFSaveFileOverwrite": False, "WFAskWhereToSave": False,
     })
     sc.end_if(media)

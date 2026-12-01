@@ -1,9 +1,9 @@
-"""End-to-end test of a running Syncta server, acting like an Apple device.
+"""End-to-end test of a running SyncTa server, acting like an Apple device.
 
-Talks HTTPS with strict certificate checking against Syncta's own CA, exactly as iOS/macOS would
+Talks HTTPS with strict certificate checking against SyncTa's own CA, exactly as iOS/macOS would
 (Python 3.13+ also enforces the Authority Key Identifier and other RFC 5280 rules).
 
-Usage:  python tests/e2e.py [path\\to\\syncta.exe]
+Usage:  python tests/e2e.py [path\\to\\SyncTa.exe]
 Env:    SYNCTA_E2E_HOST   host to connect to (default: localhost; use <pc>.local to test name resolution)
         SYNCTA_E2E_SKIP_CLIPBOARD=1   skip clipboard checks (headless CI sessions may have no clipboard)
 """
@@ -19,8 +19,8 @@ import urllib.parse
 import urllib.request
 import uuid
 
-EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join("target", "release", "syncta.exe")
-cfg = json.load(open(os.path.join(os.environ["APPDATA"], "Syncta", "config.json"), encoding="utf-8"))
+EXE = sys.argv[1] if len(sys.argv) > 1 else os.path.join("target", "release", "SyncTa.exe")
+cfg = json.load(open(os.path.join(os.environ["APPDATA"], "SyncTa", "config.json"), encoding="utf-8"))
 host = os.environ.get("SYNCTA_E2E_HOST", "localhost")
 base = f"https://{host}:{cfg['https_port']}/api/v1"
 work = tempfile.mkdtemp(prefix="syncta-e2e-")
@@ -71,12 +71,12 @@ else:
         if s == 500:
             print(f"  SKIP  clipboard unavailable in this session: {body.decode()[:80]}")
         else:
-            check("phone -> PC (text body)", s == 204, f"[{s}]")
+            check("phone -> Windows (text body)", s == 204, f"[{s}]")
             s, body, _ = call("GET", "/clipboard")
-            check("PC -> phone, identical Unicode", body.decode("utf-8").replace("\r\n", "\n") == text)
+            check("Windows -> phone, identical Unicode", body.decode("utf-8").replace("\r\n", "\n") == text)
             body = json.dumps({"text": "json ✓"}).encode()
             s, _, _ = call("POST", "/clipboard", body, {"Content-Type": "application/json"})
-            check("phone -> PC (JSON body)", s == 204 and call("GET", "/clipboard")[1].decode() == "json ✓")
+            check("phone -> Windows (JSON body)", s == 204 and call("GET", "/clipboard")[1].decode() == "json ✓")
     finally:
         if saved_clip is not None:
             call("POST", "/clipboard", saved_clip, {"Content-Type": "text/plain; charset=utf-8"})
@@ -114,12 +114,12 @@ for f in saved:
 print("queue")
 name = "e2e-報告.txt"
 src = os.path.join(work, name)
-open(src, "w", encoding="utf-8").write("queued from PC ✓")
+open(src, "w", encoding="utf-8").write("queued from Windows ✓")
 subprocess.run([EXE, "send", src], check=True)
 s, body, _ = call("GET", "/queue")
 check("listed", name in [i["name"] for i in json.loads(body)])
 s, body, _ = call("GET", "/queue/" + urllib.parse.quote(name))
-check("download", s == 200 and body.decode("utf-8") == "queued from PC ✓")
+check("download", s == 200 and body.decode("utf-8") == "queued from Windows ✓")
 check("delete", call("DELETE", "/queue/" + urllib.parse.quote(name))[0] == 204)
 check("gone after delete", name not in [i["name"] for i in json.loads(call("GET", "/queue")[1])])
 check("traversal blocked", call("GET", "/queue/" + urllib.parse.quote("..\\..\\config.json"))[0] == 404)

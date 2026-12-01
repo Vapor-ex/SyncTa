@@ -4,10 +4,14 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 description = "Share files and clipboard between Windows and iPhone, iPad and Mac on your local network — no app needed on Apple devices."
-repository = "https://github.com/Vapor-ex/syncta"
+repository = "https://github.com/Vapor-ex/SyncTa"
 readme = "README.md"
 keywords = ["clipboard", "file-transfer", "shortcuts", "windows", "ios"]
 categories = ["command-line-utilities", "network-programming"]
+
+[[bin]]
+name = "SyncTa"
+path = "src/main.rs"
 
 [dependencies]
 anyhow = "1"
