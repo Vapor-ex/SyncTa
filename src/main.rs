@@ -47,7 +47,7 @@ enum Command {
     },
     /// Show the pairing window (starts SyncTa if it is not running).
     Pair,
-    /// Start at sign-in, add "CopyTa to iPhone / Mac" to the right-click menu and a Start menu shortcut.
+    /// Start at sign-in, add "DropTa to iPhone / Mac" to the right-click menu and a Start menu shortcut.
     Install,
     /// Undo `install`.
     Uninstall,

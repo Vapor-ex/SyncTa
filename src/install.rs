@@ -1,6 +1,6 @@
 //! Per-user Windows integration (no admin rights needed), each part switchable from the tray:
 //! - start SyncTa when you sign in
-//! - "CopyTa to iPhone / Mac" in the right-click menu for files
+//! - "DropTa to iPhone / Mac" in the right-click menu for files
 //! - a "SyncTa" shortcut at the top level of the Start menu
 //!
 //! SyncTa is portable: the exe can live in any folder. These entries point at wherever it is now;
@@ -51,7 +51,7 @@ mod imp {
         if on {
             let exe = exe()?;
             let (menu, _) = hkcu().create_subkey(MENU_KEY)?;
-            menu.set_value("MUIVerb", &"CopyTa to iPhone / Mac")?;
+            menu.set_value("MUIVerb", &"DropTa to iPhone / Mac")?;
             menu.set_value("Icon", &format!("{exe},0"))?;
             menu.set_value("MultiSelectModel", &"Player")?;
             let (cmd, _) = menu.create_subkey("command")?;
@@ -242,7 +242,7 @@ pub fn install() -> Result<()> {
     println!("Installed for this user ({}):", exe.display());
     println!("  - starts at sign-in");
     println!(
-        "  - right-click a file → \"CopyTa to iPhone / Mac\" (Windows 11: Shift + right-click, or turn on the Windows 11 menu in the tray)"
+        "  - right-click a file → \"DropTa to iPhone / Mac\" (Windows 11: Shift + right-click, or turn on the Windows 11 menu in the tray)"
     );
     println!("  - \"SyncTa\" in the Start menu");
     println!("Double-click SyncTa.exe (or the Start menu entry) to pair your iPhone, iPad or Mac.");

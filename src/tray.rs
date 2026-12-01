@@ -338,11 +338,11 @@ unsafe fn show_menu(hwnd: HWND) {
         menu,
         flags,
         ID_WIN11_MENU,
-        wide("Right-click \"CopyTa\" (Windows 11 menu)").as_ptr(),
+        wide("Right-click \"DropTa\" (Windows 11 menu)").as_ptr(),
     );
     add(
         ID_CONTEXT_MENU,
-        "Right-click \"CopyTa\" (classic menu)",
+        "Right-click \"DropTa\" (classic menu)",
         Some(install::context_menu_enabled()),
     );
     add(
@@ -399,7 +399,7 @@ fn run_command(hwnd: HWND, cmd: usize) -> Result<()> {
             install::set_win11_menu(turn_on)?;
             if turn_on {
                 message_box(
-                    "Done. Right-click any file and choose \"CopyTa to iPhone / Mac\" in the Windows 11 menu.\n\n\
+                    "Done. Right-click any file and choose \"DropTa to iPhone / Mac\" in the Windows 11 menu.\n\n\
                      If it doesn't appear yet, sign out and back in (or restart File Explorer).",
                     MB_ICONINFORMATION,
                 );

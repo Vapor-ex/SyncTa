@@ -3,7 +3,7 @@ name = "syncta_shell"
 version = "0.2.0"
 edition = "2021"
 license = "MIT"
-description = "Windows 11 File Explorer context menu entry for SyncTa (\"CopyTa to iPhone / Mac\")."
+description = "Windows 11 File Explorer context menu entry for SyncTa (\"DropTa to iPhone / Mac\")."
 publish = false
 
 [lib]

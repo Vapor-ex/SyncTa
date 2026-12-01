@@ -1,4 +1,4 @@
-//! "CopyTa to iPhone / Mac" in the Windows 11 File Explorer context menu.
+//! "DropTa to iPhone / Mac" in the Windows 11 File Explorer context menu.
 //!
 //! Windows 11's compact menu only shows commands from *packaged* apps, implemented as COM objects
 //! with `IExplorerCommand`. SyncTa registers this DLL through a sparse package (see
@@ -25,7 +25,7 @@ use windows::Win32::UI::Shell::{
 };
 
 /// Must match `Clsid` in packaging/AppxManifest.xml.
-pub const CLSID_COPYTA: GUID = GUID::from_u128(0x76FF5684_77B9_4966_A2C8_3F0EADEFD11A);
+pub const CLSID_DROPTA: GUID = GUID::from_u128(0x76FF5684_77B9_4966_A2C8_3F0EADEFD11A);
 
 static OBJECTS: AtomicUsize = AtomicUsize::new(0);
 
@@ -66,24 +66,24 @@ fn selected_paths(items: &IShellItemArray) -> Result<Vec<String>> {
 }
 
 #[implement(IExplorerCommand)]
-struct CopyTaCommand;
+struct DropTaCommand;
 
-impl CopyTaCommand {
+impl DropTaCommand {
     fn new() -> Self {
         OBJECTS.fetch_add(1, Ordering::SeqCst);
-        CopyTaCommand
+        DropTaCommand
     }
 }
 
-impl Drop for CopyTaCommand {
+impl Drop for DropTaCommand {
     fn drop(&mut self) {
         OBJECTS.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
-impl IExplorerCommand_Impl for CopyTaCommand_Impl {
+impl IExplorerCommand_Impl for DropTaCommand_Impl {
     fn GetTitle(&self, _items: Option<&IShellItemArray>) -> Result<PWSTR> {
-        dup("CopyTa to iPhone / Mac")
+        dup("DropTa to iPhone / Mac")
     }
 
     fn GetIcon(&self, _items: Option<&IShellItemArray>) -> Result<PWSTR> {
@@ -96,7 +96,7 @@ impl IExplorerCommand_Impl for CopyTaCommand_Impl {
     }
 
     fn GetCanonicalName(&self) -> Result<GUID> {
-        Ok(CLSID_COPYTA)
+        Ok(CLSID_DROPTA)
     }
 
     fn GetState(&self, _items: Option<&IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
@@ -140,7 +140,7 @@ impl IClassFactory_Impl for Factory_Impl {
         if outer.is_some() {
             return Err(CLASS_E_NOAGGREGATION.into());
         }
-        let command: IExplorerCommand = CopyTaCommand::new().into();
+        let command: IExplorerCommand = DropTaCommand::new().into();
         unsafe { command.query(riid, object).ok() }
     }
 
@@ -164,7 +164,7 @@ pub unsafe extern "system" fn DllGetClassObject(
         return windows::Win32::Foundation::E_POINTER;
     }
     *object = std::ptr::null_mut();
-    if *clsid != CLSID_COPYTA {
+    if *clsid != CLSID_DROPTA {
         return CLASS_E_CLASSNOTAVAILABLE;
     }
     let factory: IClassFactory = Factory.into();

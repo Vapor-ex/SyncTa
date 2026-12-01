@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/how-it-works.svg" width="860" alt="DropTa and CopyTa send photos, files and the clipboard from iPhone to Windows. GetTa brings the Windows clipboard and right-clicked files to iPhone.">
+  <img src="docs/images/how-it-works.svg" width="860" alt="Copy on iPhone, tap CopyTa, paste on Windows. Share a photo with DropTa and it lands in Downloads. Right-click a file on Windows, choose DropTa to iPhone / Mac, then tap GetTa on the iPhone.">
 </p>
 
 ## What you can do
@@ -28,7 +28,7 @@
 |---|---|---|
 | iPhone, iPad, Mac | Share sheet → **DropTa** | Photos, videos, PDFs and text land in **Downloads** on Windows, with their original names. |
 | iPhone, iPad, Mac | Run **CopyTa** (tip: [Back Tap](#extras)) | Your clipboard is ready to paste on Windows. |
-| Windows | Right-click files → **CopyTa to iPhone / Mac** | The files wait for your device… |
+| Windows | Right-click files → **DropTa to iPhone / Mac** | The files wait for your device… |
 | iPhone, iPad, Mac | Run **GetTa** | …and arrive. Photos and videos go to **Photos**, other files to **iCloud Drive › Shortcuts › SyncTa › Inbox**, with a preview. GetTa also brings over the Windows clipboard. |
 
 Windows shows a notification when something arrives; click it to open the file's folder. Everything travels directly over your Wi-Fi (or your iPhone's hotspot), encrypted, without any cloud service or account.
@@ -102,13 +102,13 @@ Your **other Apple devices** signed in to the same Apple Account get the pairing
 
 ### Extras
 
-- **Windows 11 right-click menu.** By default *CopyTa to iPhone / Mac* is under **Show more options** (or Shift + right-click). To put it in the main menu, click the tray icon → **Right-click "CopyTa" (Windows 11 menu)** and approve the administrator prompt once. If it shows up inside **App extensions**, turn on **SyncTa** in **Settings → Personalization → Context menu**.
+- **Windows 11 right-click menu.** By default *DropTa to iPhone / Mac* is under **Show more options** (or Shift + right-click). To put it in the main menu, click the tray icon → **Right-click "DropTa" (Windows 11 menu)** and approve the administrator prompt once. If it shows up inside **App extensions**, turn on **SyncTa** in **Settings → Personalization → Context menu**.
 - **Back Tap.** On iPhone: **Settings → Accessibility → Touch → Back Tap → Double Tap → CopyTa**. Double-tap the back of your phone to send its clipboard.
 - **On a Mac.** Right-click files in Finder → **Quick Actions → DropTa**, and find **CopyTa** and **GetTa** in the Shortcuts menu in the menu bar. If DropTa is missing from Quick Actions, turn it on in **System Settings → General → Login Items & Extensions → Finder**.
 - **Automatic GetTa.** In the Shortcuts app: **Automation → + → Wi-Fi → your home network → Run Immediately → GetTa**. Files you right-clicked arrive when you get home.
 
 <p align="center">
-  <img src="docs/images/windows-right-click.png" width="260" alt="Windows 11 right-click menu with CopyTa to iPhone / Mac">
+  <img src="docs/images/windows-right-click.png" width="260" alt="Windows 11 right-click menu with DropTa to iPhone / Mac">
 </p>
 
 ## First run: what to expect
@@ -168,8 +168,8 @@ The window and menu follow Windows' light or dark mode. You can move the SyncTa 
 | *Could not connect* | Both devices must be on the **same network** (Wi-Fi, or your iPhone's hotspot), and SyncTa must be running (paper plane in the tray). Make sure the Windows network is **Private**: **Settings → Network & internet → Wi-Fi → your network → Private network**. Hotel and guest Wi-Fi often block devices from seeing each other; use your iPhone's hotspot there. |
 | *The certificate for this server is invalid* | The certificate is installed but not trusted: **Settings → General → About → Certificate Trust Settings → SyncTa Local CA**. |
 | *Not a SyncTa code* or *401 Unauthorized* | Run **SyncTa Pair** again and scan the code from the pairing window. |
-| *CopyTa* missing from the right-click menu | Windows 11: it's under **Show more options**, or turn on the [Windows 11 menu](#extras). If you just turned it on, sign out and back in. |
-| GetTa brings nothing | Right-clicked files wait on Windows until GetTa runs; check they were sent with **CopyTa to iPhone / Mac**. For clipboard text, check that **Share clipboard** is on in the tray menu. |
+| *DropTa to iPhone / Mac* missing from the right-click menu | Windows 11: it's under **Show more options**, or turn on the [Windows 11 menu](#extras). If you just turned it on, sign out and back in. |
+| GetTa brings nothing | Right-clicked files wait on Windows until GetTa runs; check they were sent with **DropTa to iPhone / Mac**. For clipboard text, check that **Share clipboard** is on in the tray menu. |
 
 More in [docs/shortcuts.md](docs/shortcuts.md#troubleshooting).
 
