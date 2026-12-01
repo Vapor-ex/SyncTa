@@ -27,7 +27,8 @@ jobs:
           if (-not $env:SIGNING_PFX_BASE64) { Write-Warning 'No signing secret: building without the Windows 11 menu package'; exit 0 }
           $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
-          ./tools/make-package.ps1 -Version '${{ github.ref_name }}'.TrimStart('v') -Pfx $pfx -Password $env:SIGNING_PFX_PASSWORD -OutDir dist
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          ./tools/make-package.ps1 -Version $version -Pfx $pfx -Password $env:SIGNING_PFX_PASSWORD -OutDir dist
           Remove-Item $pfx
       - name: Package
         shell: pwsh
