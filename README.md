@@ -35,16 +35,16 @@ Windows shows a notification when something arrives; click it to open the file's
 
 ## Get the shortcuts
 
-On your iPhone, iPad or Mac, tap each one and choose **Add Shortcut**:
+On your iPhone, iPad or Mac, tap each one: the Shortcuts app opens, tap **Add Shortcut**. Or scan the small QR code in the pairing window, which opens [this list on your phone](https://vapor-ex.github.io/SyncTa/).
 
 | | Shortcut | What it does |
 |---|---|---|
-| 🔗 | **[SyncTa Pair](https://github.com/Vapor-ex/SyncTa/releases/latest/download/SyncTa.Pair.shortcut)** | Scans the pairing code (once) |
-| 🔗 | **[DropTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/DropTa.shortcut)** | Sends photos and files to Windows |
-| 🔗 | **[CopyTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/CopyTa.shortcut)** | Sends your clipboard to Windows |
-| 🔗 | **[GetTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/GetTa.shortcut)** | Gets the Windows clipboard and files |
+| 🔗 | **[SyncTa Pair](https://www.icloud.com/shortcuts/b6493dc5e687486ea444b2ca707ca23b)** | Scans the pairing code (once) |
+| 🔗 | **[DropTa](https://www.icloud.com/shortcuts/b30cb6517871431ba362ec077ecd5955)** | Sends photos and files to Windows |
+| 🔗 | **[CopyTa](https://www.icloud.com/shortcuts/f62123e835374b29ba5ee653523d40cb)** | Sends your clipboard to Windows |
+| 🔗 | **[GetTa](https://www.icloud.com/shortcuts/dbcb400e76f84bc89c3be515c0fa1a54)** | Gets the Windows clipboard and files |
 
-Then follow [the setup](#set-up-about-5-minutes) below.
+Then follow [the setup](#set-up-about-5-minutes) below. The signed `.shortcut` files are also attached to every [release](https://github.com/Vapor-ex/SyncTa/releases/latest).
 
 ## Set up (about 5 minutes)
 
@@ -67,7 +67,7 @@ SyncTa now lives in the **tray** (the paper plane near the clock), starts when y
 
 ### 2. On your iPhone or iPad
 
-1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app (it opens [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/)), or use the links in [Get the shortcuts](#get-the-shortcuts). Tap **Add** next to each shortcut, then **Download**; open Safari's downloads (the arrow in the address bar menu), tap the file, and choose **Add Shortcut**.
+1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app (it opens [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/)), or use the links in [Get the shortcuts](#get-the-shortcuts). Tap **Add** next to each shortcut; the Shortcuts app opens, tap **Add Shortcut** and come back for the next one.
 
 <p align="center">
   <img src="docs/images/ios-1-install-page.png" width="200" alt="The install page with an Add button for each shortcut">
