@@ -100,7 +100,15 @@ if saved:
 s, body, _ = call("POST", "/files?name=../../escape-test.txt", b"raw body")
 res2 = json.loads(body) if s == 200 else {}
 check("raw upload, traversal neutralised", res2.get("saved") == ["escape-test.txt"], str(res2.get("saved")))
-for f in saved + [os.path.join(res2.get("folder", ""), n) for n in res2.get("saved", [])]:
+heic = b"\0\0\0\x18ftypheic\0\0\0\0mif1heic" + os.urandom(2048)
+s, body, _ = call("POST", "/files?name=IMG_E2E", heic, {"Content-Type": "application/octet-stream"})
+res3 = json.loads(body) if s == 200 else {}
+check("photo without extension gets .heic", res3.get("saved") == ["IMG_E2E.heic"], str(res3.get("saved")))
+s, body, _ = call("POST", "/files?name=empty.jpg", b"")
+check("empty upload rejected", s == 400, f"[{s}] {body.decode()[:40]}")
+for r in (res2, res3):
+    saved += [os.path.join(r.get("folder", ""), n) for n in r.get("saved", [])]
+for f in saved:
     os.remove(f)
 
 print("queue")

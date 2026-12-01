@@ -37,8 +37,7 @@ impl Config {
             setup_port: DEFAULT_SETUP_PORT,
             token: new_token(),
             receive_dir: dirs::download_dir()
-                .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join("Downloads"))
-                .join("Syncta"),
+                .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join("Downloads")),
         };
         cfg.save()?;
         Ok(cfg)

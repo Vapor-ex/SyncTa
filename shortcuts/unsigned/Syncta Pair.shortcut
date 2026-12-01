@@ -12,7 +12,7 @@
 				<key>CustomOutputName</key>
 				<string>QR Code</string>
 				<key>UUID</key>
-				<string>68E9BEC9-C297-4DFF-960A-73FD0EB55978</string>
+				<string>CDEC3A10-87F7-4321-80C6-5830FDD4AB56</string>
 			</dict>
 		</dict>
 		<dict>
@@ -23,7 +23,7 @@
 				<key>CustomOutputName</key>
 				<string>QR Text</string>
 				<key>UUID</key>
-				<string>506533B0-4BF4-48FB-8E48-F9B8B42AE690</string>
+				<string>096D64C5-53E5-4B23-845F-7A197A0B5219</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -35,7 +35,7 @@
 								<key>OutputName</key>
 								<string>QR Code</string>
 								<key>OutputUUID</key>
-								<string>68E9BEC9-C297-4DFF-960A-73FD0EB55978</string>
+								<string>CDEC3A10-87F7-4321-80C6-5830FDD4AB56</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -56,7 +56,7 @@
 				<key>CustomOutputName</key>
 				<string>Pairing Data</string>
 				<key>UUID</key>
-				<string>1B964F47-69AB-40DD-BB40-75BDA93B2513</string>
+				<string>54D78DD7-403F-41A9-A0D6-EF366A672CE9</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -64,7 +64,7 @@
 						<key>OutputName</key>
 						<string>QR Text</string>
 						<key>OutputUUID</key>
-						<string>506533B0-4BF4-48FB-8E48-F9B8B42AE690</string>
+						<string>096D64C5-53E5-4B23-845F-7A197A0B5219</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -81,7 +81,7 @@
 				<key>CustomOutputName</key>
 				<string>Syncta Marker</string>
 				<key>UUID</key>
-				<string>276EA747-7DEC-4570-9156-25FA2885FF3A</string>
+				<string>A99C9F3A-8193-4716-BF07-7DF36A786E96</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -103,7 +103,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>1B964F47-69AB-40DD-BB40-75BDA93B2513</string>
+						<string>54D78DD7-403F-41A9-A0D6-EF366A672CE9</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -118,7 +118,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D9CEA800-C96C-47CB-B290-068CDDF1B991</string>
+				<string>21CBCB69-56A0-45CA-909F-3B8ACB29E9C4</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -134,7 +134,7 @@
 							<key>OutputName</key>
 							<string>Syncta Marker</string>
 							<key>OutputUUID</key>
-							<string>276EA747-7DEC-4570-9156-25FA2885FF3A</string>
+							<string>A99C9F3A-8193-4716-BF07-7DF36A786E96</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -152,7 +152,7 @@
 				<key>CustomOutputName</key>
 				<string>Config File</string>
 				<key>UUID</key>
-				<string>706F93A9-338D-4903-A972-9A8212CC001A</string>
+				<string>3758D783-4877-44F2-B99A-803D6179B7BA</string>
 				<key>WFDontIncludeFileExtension</key>
 				<true/>
 				<key>WFInput</key>
@@ -162,7 +162,7 @@
 						<key>OutputName</key>
 						<string>QR Text</string>
 						<key>OutputUUID</key>
-						<string>506533B0-4BF4-48FB-8E48-F9B8B42AE690</string>
+						<string>096D64C5-53E5-4B23-845F-7A197A0B5219</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -209,7 +209,7 @@
 						<key>OutputName</key>
 						<string>Config File</string>
 						<key>OutputUUID</key>
-						<string>706F93A9-338D-4903-A972-9A8212CC001A</string>
+						<string>3758D783-4877-44F2-B99A-803D6179B7BA</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -228,7 +228,7 @@
 				<key>CustomOutputName</key>
 				<string>PC Host</string>
 				<key>UUID</key>
-				<string>E7814210-4003-4942-9A17-D19B28415A6F</string>
+				<string>5ED6D552-3F07-49A6-A614-A9EC046084F6</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -250,7 +250,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>1B964F47-69AB-40DD-BB40-75BDA93B2513</string>
+						<string>54D78DD7-403F-41A9-A0D6-EF366A672CE9</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -267,7 +267,7 @@
 				<key>CustomOutputName</key>
 				<string>Setup Port</string>
 				<key>UUID</key>
-				<string>CA7B0AA2-5BCF-4221-9C23-051543AEA2A7</string>
+				<string>D6784164-0394-42A6-97F5-03E41A2AD5FE</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -289,7 +289,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>1B964F47-69AB-40DD-BB40-75BDA93B2513</string>
+						<string>54D78DD7-403F-41A9-A0D6-EF366A672CE9</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -306,7 +306,7 @@
 				<key>CustomOutputName</key>
 				<string>PC Name</string>
 				<key>UUID</key>
-				<string>5D0C3B71-41D4-42F3-BA4E-DD335F042730</string>
+				<string>E88267FA-C357-4435-B4E6-E202A9A29DD8</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -328,7 +328,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>1B964F47-69AB-40DD-BB40-75BDA93B2513</string>
+						<string>54D78DD7-403F-41A9-A0D6-EF366A672CE9</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -345,7 +345,7 @@
 				<key>CustomOutputName</key>
 				<string>Certificate URL</string>
 				<key>UUID</key>
-				<string>227D7E9E-CA15-4CF5-A7D9-A0F787A1221B</string>
+				<string>1997954F-7B09-4D38-9ED5-7D4E5652080D</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -357,7 +357,7 @@
 								<key>OutputName</key>
 								<string>PC Host</string>
 								<key>OutputUUID</key>
-								<string>E7814210-4003-4942-9A17-D19B28415A6F</string>
+								<string>5ED6D552-3F07-49A6-A614-A9EC046084F6</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -366,7 +366,7 @@
 								<key>OutputName</key>
 								<string>Setup Port</string>
 								<key>OutputUUID</key>
-								<string>CA7B0AA2-5BCF-4221-9C23-051543AEA2A7</string>
+								<string>D6784164-0394-42A6-97F5-03E41A2AD5FE</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -393,7 +393,7 @@
 						<key>OutputName</key>
 						<string>Certificate URL</string>
 						<key>OutputUUID</key>
-						<string>227D7E9E-CA15-4CF5-A7D9-A0F787A1221B</string>
+						<string>1997954F-7B09-4D38-9ED5-7D4E5652080D</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -436,7 +436,7 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 								<key>OutputName</key>
 								<string>PC Name</string>
 								<key>OutputUUID</key>
-								<string>5D0C3B71-41D4-42F3-BA4E-DD335F042730</string>
+								<string>E88267FA-C357-4435-B4E6-E202A9A29DD8</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -455,7 +455,7 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D9CEA800-C96C-47CB-B290-068CDDF1B991</string>
+				<string>21CBCB69-56A0-45CA-909F-3B8ACB29E9C4</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -499,9 +499,9 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>D9CEA800-C96C-47CB-B290-068CDDF1B991</string>
+				<string>21CBCB69-56A0-45CA-909F-3B8ACB29E9C4</string>
 				<key>UUID</key>
-				<string>034DC3C1-9A60-4EF0-8A6D-3858FF176FF0</string>
+				<string>166B2F89-BA1E-454D-A72D-07DDC6A4CFF0</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>

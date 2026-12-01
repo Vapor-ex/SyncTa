@@ -48,6 +48,92 @@ pub fn sanitize_name(raw: &str) -> String {
     name
 }
 
+/// Recognise common file types from their first bytes (what iPhones send: HEIC/JPEG photos, MOV videos…).
+pub fn sniff_extension(head: &[u8]) -> Option<&'static str> {
+    let starts = |sig: &[u8]| head.starts_with(sig);
+    if starts(&[0xFF, 0xD8, 0xFF]) {
+        return Some("jpg");
+    }
+    if starts(b"\x89PNG") {
+        return Some("png");
+    }
+    if starts(b"GIF8") {
+        return Some("gif");
+    }
+    if starts(b"%PDF") {
+        return Some("pdf");
+    }
+    if starts(b"PK\x03\x04") {
+        return Some("zip");
+    }
+    if head.len() >= 12 && &head[0..4] == b"RIFF" && &head[8..12] == b"WEBP" {
+        return Some("webp");
+    }
+    if head.len() >= 12 && &head[4..8] == b"ftyp" {
+        return match &head[8..12] {
+            b"heic" | b"heix" | b"hevc" | b"hevx" | b"heim" | b"heis" | b"mif1" | b"msf1" => {
+                Some("heic")
+            }
+            b"avif" | b"avis" => Some("avif"),
+            b"qt  " => Some("mov"),
+            b"M4A " => Some("m4a"),
+            b"isom" | b"iso2" | b"mp41" | b"mp42" | b"avc1" | b"M4V " => Some("mp4"),
+            _ => None,
+        };
+    }
+    None
+}
+
+/// File extension for a declared MIME type, e.g. `image/heic` → `heic`.
+pub fn extension_for_mime(content_type: &str) -> Option<String> {
+    let mime = content_type.split(';').next()?.trim().to_ascii_lowercase();
+    let known = match mime.as_str() {
+        "image/heic" | "image/heif" => Some("heic"),
+        "image/jpeg" => Some("jpg"),
+        "video/quicktime" => Some("mov"),
+        "text/plain" => Some("txt"),
+        "application/octet-stream" | "" => return None,
+        _ => None,
+    };
+    known.map(str::to_string).or_else(|| {
+        mime_guess::get_mime_extensions_str(&mime)?
+            .first()
+            .map(|e| e.to_string())
+    })
+}
+
+fn has_extension(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| (1..=5).contains(&e.len()) && e.chars().all(|c| c.is_ascii_alphanumeric()))
+}
+
+fn looks_like_text(head: &[u8]) -> bool {
+    !head.is_empty()
+        && !head.contains(&0)
+        && match std::str::from_utf8(head) {
+            Ok(_) => true,
+            Err(e) => e.error_len().is_none(), // only cut off mid-character at the end of the sample
+        }
+}
+
+/// Give a received file a usable extension: keep the sender's, else recognise the content,
+/// else use the declared type, else `.txt` for text.
+pub fn with_extension(name: &str, content_type: Option<&str>, head: &[u8]) -> String {
+    if has_extension(name) {
+        return name.to_string();
+    }
+    let ext = sniff_extension(head)
+        .map(str::to_string)
+        .or_else(|| content_type.and_then(extension_for_mime))
+        .or_else(|| looks_like_text(head).then(|| "txt".to_string()));
+    match ext {
+        Some(ext) => format!("{name}.{ext}"),
+        None => name.to_string(),
+    }
+}
+
 /// `dir/name`, or `dir/name (2).ext`, `dir/name (3).ext`… if it already exists.
 pub fn unique_path(dir: &Path, name: &str) -> PathBuf {
     let candidate = dir.join(name);
@@ -145,6 +231,40 @@ mod tests {
         assert_eq!(unique_path(&dir, "a.txt"), dir.join("a (3).txt"));
         assert_eq!(unique_path(&dir, "b.txt"), dir.join("b.txt"));
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn names_get_extensions_from_content() {
+        let heic = b"\0\0\0\x18ftypheic\0\0\0\0mif1heic";
+        assert_eq!(with_extension("IMG_1234", None, heic), "IMG_1234.heic");
+        assert_eq!(
+            with_extension("IMG_1234", Some("image/heic"), b""),
+            "IMG_1234.heic"
+        );
+        assert_eq!(
+            with_extension("photo", None, &[0xFF, 0xD8, 0xFF, 0xE0]),
+            "photo.jpg"
+        );
+        assert_eq!(
+            with_extension("clip", None, b"\0\0\0\x14ftypqt  "),
+            "clip.mov"
+        );
+        assert_eq!(
+            with_extension("note", None, "你好 world".as_bytes()),
+            "note.txt"
+        );
+        assert_eq!(
+            with_extension("IMG_1234.HEIC", Some("image/jpeg"), b""),
+            "IMG_1234.HEIC"
+        );
+        assert_eq!(
+            with_extension("blob", Some("application/octet-stream"), &[0, 1, 2]),
+            "blob"
+        );
+        assert_eq!(
+            extension_for_mime("application/pdf; charset=binary").as_deref(),
+            Some("pdf")
+        );
     }
 
     #[test]
