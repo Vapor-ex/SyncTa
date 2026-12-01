@@ -56,11 +56,11 @@ const STEPS: [(&str, &str); 4] = [
     ("Scan this code", "Run SyncTa Pair, tap Allow"),
     (
         "Install the profile",
-        "Settings \u{2192} Profile Downloaded",
+        "General \u{2192} VPN & Device Management",
     ),
     (
         "Trust the certificate",
-        "General \u{2192} About \u{2192} Certificate Trust",
+        "General \u{2192} About \u{2192} Certificate Trust Settings",
     ),
 ];
 
