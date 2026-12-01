@@ -21,7 +21,7 @@ Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** 
 - **No typing addresses** — pair by scanning a QR code; pairing on one Apple device syncs to the others through iCloud.
 - **Private clipboard respected** — content that password managers mark as private is never shared.
 
-> Status: **early (v0.1)**. The Windows app and API are working and tested; the Shortcuts are documented step by step in [docs/shortcuts.md](docs/shortcuts.md) and will ship as signed, one-tap installs in a later release.
+> Status: **v0.1**, tested end to end on Windows 11 and iOS/macOS 27. The four shortcuts (**SyncTa Pair**, **DropTa**, **CopyTa**, **GetTa**) are attached to each [release](https://github.com/Vapor-ex/syncta/releases/latest) as signed, tap-to-install files; see [docs/shortcuts.md](docs/shortcuts.md).
 
 ## How it works
 
@@ -87,10 +87,11 @@ All routes require `Authorization: Bearer <token>`. Base URL: `https://<pc-name>
 ## Roadmap
 
 - [x] Windows background app: HTTPS API, clipboard, file receive, send queue, right-click menu, QR pairing
-- [ ] Signed one-tap Shortcuts in releases (iCloud links)
-- [ ] Notifications on the PC when something arrives; tray icon
+- [x] Signed Shortcuts in releases; GetTa saves photos to Photos and previews what arrived
+- [ ] Portable Windows app: tray icon with settings, native pairing window, notifications, Start menu shortcut
+- [ ] Native Windows 11 right-click menu entry
 - [ ] Mac launch agent for fully automatic clipboard sync (and Universal Clipboard on to iPhone)
-- [ ] Folder sending, images on the clipboard, native Windows 11 context menu
+- [ ] Folder sending, images on the clipboard
 - [ ] Optional: offer AirPlay mirroring ([UxPlay](https://github.com/FDH2/UxPlay)) when an iPhone is plugged in
 
 ## Building
