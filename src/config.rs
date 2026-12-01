@@ -22,6 +22,42 @@ pub struct Config {
     pub token: String,
     /// Where files received from Apple devices are saved.
     pub receive_dir: PathBuf,
+    /// Let paired devices read and set the PC clipboard (CopyTa / GetTa).
+    #[serde(default = "yes")]
+    pub share_clipboard: bool,
+    /// Show a notification when a file or clipboard arrives.
+    #[serde(default = "yes")]
+    pub notifications: bool,
+    /// First interactive launch done (Start menu shortcut, sign-in, right-click entry created).
+    #[serde(default)]
+    pub setup_done: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+static CURRENT: std::sync::OnceLock<std::sync::RwLock<Config>> = std::sync::OnceLock::new();
+
+/// Live settings shared by the server and the tray (loaded once, updated by the tray).
+pub fn current() -> Config {
+    CURRENT
+        .get_or_init(|| {
+            std::sync::RwLock::new(Config::load_or_create().expect("loading Syncta config"))
+        })
+        .read()
+        .unwrap()
+        .clone()
+}
+
+/// Change a setting, save it, and make it visible to the server immediately.
+pub fn update(change: impl FnOnce(&mut Config)) -> Result<Config> {
+    current(); // make sure it is loaded
+    let lock = CURRENT.get().unwrap();
+    let mut cfg = lock.write().unwrap();
+    change(&mut cfg);
+    cfg.save()?;
+    Ok(cfg.clone())
 }
 
 impl Config {
@@ -38,6 +74,9 @@ impl Config {
             token: new_token(),
             receive_dir: dirs::download_dir()
                 .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join("Downloads")),
+            share_clipboard: true,
+            notifications: true,
+            setup_done: false,
         };
         cfg.save()?;
         Ok(cfg)

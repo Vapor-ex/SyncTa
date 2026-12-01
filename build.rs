@@ -9,9 +9,11 @@ fn main() {
     let mut res = winresource::WindowsResource::new();
     res.set_icon("assets/syncta.ico")
         .set("ProductName", "Syncta")
+        // Windows shows FileDescription as the app name in notifications, so keep it short.
+        .set("FileDescription", "Syncta")
         .set(
-            "FileDescription",
-            "Syncta - files and clipboard between Windows and Apple devices",
+            "Comments",
+            "Files and clipboard between Windows and iPhone, iPad and Mac",
         )
         .set("LegalCopyright", "MIT License, Vapor-ex");
     if let Err(e) = res.compile() {

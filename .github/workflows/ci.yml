@@ -36,7 +36,7 @@ jobs:
       - name: End-to-end (real HTTPS server)
         shell: pwsh
         run: |
-          $server = Start-Process target/release/syncta.exe -ArgumentList run -PassThru
+          $server = Start-Process target/release/syncta.exe -ArgumentList serve -PassThru
           $ready = $false
           foreach ($i in 1..40) {
             try { (New-Object Net.Sockets.TcpClient).Connect('127.0.0.1', 47231); $ready = $true; break } catch { Start-Sleep -Milliseconds 500 }

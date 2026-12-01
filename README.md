@@ -40,12 +40,15 @@ Apple devices can't run background listeners without an app, so delivery to them
 
 ## Install (Windows)
 
-1. Download `syncta.exe` from the [latest release](https://github.com/Vapor-ex/syncta/releases) and put it somewhere permanent, e.g. `C:\Program Files\Syncta` or `E:\Apps\Syncta`.
-2. In a terminal: `syncta install` — starts Syncta at sign-in and adds **Send to iPhone / Mac** to the right-click menu (Windows 11: under *Show more options*).
-3. Start it once: `syncta run` (or sign out and in). When Windows Firewall asks, allow **Private networks**.
-4. Pair: `syncta pair` opens a QR code in your browser.
+Syncta is a **portable app**: one `syncta.exe`, no installer.
 
-> The executable is not code-signed yet, so SmartScreen may warn on first run.
+1. Download `syncta.exe` from the [latest release](https://github.com/Vapor-ex/syncta/releases/latest) into a folder of your choice (e.g. `D:\Apps\Syncta`).
+2. **Double-click it.** The first launch adds a **Syncta** Start menu shortcut, starts Syncta at sign-in, adds **Send to iPhone / Mac** to the right-click menu, and opens the pairing window. When Windows Firewall asks, allow **Private networks**.
+3. Scan the QR code with the **SyncTa Pair** shortcut on your iPhone.
+
+Syncta then lives in the **tray** (the paper plane). Its menu has *Pair a device*, *Open received files*, *Copy PC address*, and toggles for *Start at sign-in*, *Share clipboard*, *Notifications*, the right-click entry and the Start menu shortcut. *Remove from this PC* undoes everything, after which you can delete the folder. If you move the folder, launch Syncta from its new place and the shortcuts follow.
+
+> The executable is not code-signed yet, so SmartScreen may warn on first run. On Windows 11 the right-click entry is in the full menu (**Shift + right-click**) until the native Windows 11 menu entry lands.
 
 ## Set up your Apple devices
 
@@ -55,13 +58,15 @@ See **[docs/shortcuts.md](docs/shortcuts.md)**: build the four shortcuts (≈10 
 
 | Command | What it does |
 |---|---|
-| `syncta run` | Run the background server (default) |
-| `syncta pair` | Show the pairing QR code (starts the server if needed) |
+| *(none)* / double-click | Start the tray app (or, if it is running, show the pairing window) |
+| `syncta run` | Start the tray app quietly (used at sign-in) |
+| `syncta pair` | Show the pairing window |
 | `syncta send <files…>` | Queue files for your Apple devices |
 | `syncta status` | Addresses, settings and queued files |
-| `syncta install` / `uninstall` | Sign-in startup and right-click menu (per user, no admin) |
+| `syncta serve` | Server only, no tray or windows (scripts, CI) |
+| `syncta install` / `uninstall` | Start menu shortcut, sign-in startup and right-click menu (per user, no admin) |
 
-Files from Apple devices are saved to `Downloads\Syncta`. Settings: `%APPDATA%\Syncta`. Logs: `%LOCALAPPDATA%\Syncta\logs`.
+Files from Apple devices are saved to `Downloads`. Settings: `%APPDATA%\Syncta`. Logs: `%LOCALAPPDATA%\Syncta\logs`.
 
 ## Security model
 
@@ -88,7 +93,7 @@ All routes require `Authorization: Bearer <token>`. Base URL: `https://<pc-name>
 
 - [x] Windows background app: HTTPS API, clipboard, file receive, send queue, right-click menu, QR pairing
 - [x] Signed Shortcuts in releases; GetTa saves photos to Photos and previews what arrived
-- [ ] Portable Windows app: tray icon with settings, native pairing window, notifications, Start menu shortcut
+- [x] Portable Windows app: tray icon with settings, native pairing window, notifications, Start menu shortcut
 - [ ] Native Windows 11 right-click menu entry
 - [ ] Mac launch agent for fully automatic clipboard sync (and Universal Clipboard on to iPhone)
 - [ ] Folder sending, images on the clipboard
