@@ -1,4 +1,16 @@
-# Syncta
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/syncta.svg">
+    <img src="assets/syncta-on-light.svg" alt="Syncta logo: a paper plane seen from behind, its wings and keel forming a T" width="140">
+  </picture>
+</p>
+
+<h1 align="center">Syncta</h1>
+
+<p align="center">
+  <a href="https://github.com/Vapor-ex/syncta/actions/workflows/ci.yml"><img src="https://github.com/Vapor-ex/syncta/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475569" alt="MIT license"></a>
+</p>
 
 Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** on the same Wi-Fi or hotspot — with **no app to install on Apple devices**. The Apple side is a handful of Shortcuts.
 
@@ -88,7 +100,9 @@ cargo build --release      # target\release\syncta.exe
 cargo test
 ```
 
-Requires Rust (stable) and the MSVC build tools.
+Requires Rust (stable) and the MSVC build tools (the Windows SDK's resource compiler embeds the icon).
+
+The logo lives in `assets/` as SVG. After changing it, regenerate the icon, PNG and social preview with `python tools/make-icons.py` (needs Pillow).
 
 ## License
 

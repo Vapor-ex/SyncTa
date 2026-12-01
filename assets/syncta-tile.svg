@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Syncta">
+  <title>Syncta</title>
+  <!-- App tile: works on any background. Source for syncta.ico. -->
+  <rect width="256" height="256" rx="60" fill="#1E293B"/>
+  <g transform="translate(128 128) scale(0.88) translate(-128 -136)">
+    <polygon points="207.3,66.8 129.6,126.3 129.6,205.2 168.4,167.6" fill="#475569"/>
+    <polygon points="207.3,66.8 129.6,126.3 28,101.2" fill="#94A3B8"/>
+    <polygon points="207.3,66.8 129.6,126.3 228,126.1" fill="#E2E8F0"/>
+  </g>
+</svg>
