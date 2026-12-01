@@ -20,6 +20,15 @@ The repository generates all four shortcuts (`tools/make-shortcuts.py` → `shor
 
 Releases will include pre-signed shortcuts, so this step will go away.
 
+### First run: iOS asks before sending anything
+
+The first time you run **Send to PC**, **Send Clipboard to PC** or **Get from PC**, iOS asks whether the shortcut may send data to your PC (its `.local` name, e.g. `my-pc.local`). This is a standard iOS privacy check for any shortcut that sends data over the network, and Syncta can't turn it off.
+
+- The preview (and **View All**) shows the raw data being sent: your clipboard text or file, and the connection settings from `config.json` (JSON with the PC's address and access token). Looking technical is expected.
+- Check that the destination is your own PC's name, then choose **Always Allow**. Each shortcut asks once; **Allow Once** means it asks again next time.
+- iOS may separately ask for clipboard access; choose **Always Allow** there too.
+- For large files, also turn on **Settings → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**.
+
 ## Or build them yourself
 
 The rest of this page describes each shortcut action by action — useful if you want to customise them. Values in `«…»` are variables you pick from the *Variables* list in the Shortcuts editor.
@@ -29,14 +38,19 @@ The rest of this page describes each shortcut action by action — useful if you
 ## 1. Syncta Pair
 
 1. **Scan QR or Barcode**
-2. **Get Dictionary from** `«QR/Barcode»`
-3. **If** `«Dictionary»` → *Get Value for* `syncta` **has any value**
-4. → **Save File**: `«QR/Barcode»` (the text) → turn off *Ask Where to Save*, set *Destination Path* to `Syncta/config.json`, turn on *Overwrite If File Exists*.
+2. **Text**: `«QR/Barcode»`
+   (On iPhone the scan result also carries a picture of the code, and *Get Dictionary* would read the picture's metadata instead of the JSON. Taking the text first avoids that.)
+3. **Get Dictionary from** `«Text»`
+4. **Get Dictionary Value** `syncta` from `«Dictionary»`
+5. **If** `«Dictionary Value»` **has any value**
+6. → **Set Name** of `«Text»` to `config.json` → turn on *Don't Include File Extension*
+   (Without this, Save File names the text `config.txt` and the other shortcuts can't find it.)
+7. → **Save File**: `«Renamed Item»` → turn off *Ask Where to Save*, set *Destination Path* to `Syncta/config.json`, turn on *Overwrite If File Exists*.
    This saves into `iCloud Drive/Shortcuts/Syncta/config.json`, which all other shortcuts read — and which your other Apple devices receive through iCloud.
-5. → **Get Dictionary Value** `host` from `«Dictionary»` and **Get Dictionary Value** `setup`
-6. → **Open URLs**: `http://«host»:«setup»/ca.cer`
-7. → **Show Alert**: *Paired. Install the certificate: Settings → General → VPN & Device Management → Syncta Local CA → Install. Then Settings → General → About → Certificate Trust Settings → turn on Syncta Local CA.*
-8. **Otherwise** → **Show Alert**: *That is not a Syncta pairing code.*
+8. → **Get Dictionary Value** `host` from `«Dictionary»` and **Get Dictionary Value** `setup`
+9. → **Open URLs**: `http://«host»:«setup»/ca.cer`
+10. → **Show Alert**: *Paired. Install the certificate: Settings → General → VPN & Device Management → Syncta Local CA → Install. Then Settings → General → About → Certificate Trust Settings → turn on Syncta Local CA.*
+11. **Otherwise** → **Show Alert**: *That is not a Syncta pairing code.*
 
 On a **Mac**, open the downloaded `Syncta-Local-CA.cer`, and in Keychain Access set *Syncta Local CA → Trust → Always Trust*.
 
@@ -78,7 +92,7 @@ Shortcut details → turn on **Show in Share Sheet**; accepted types: Images, Fi
 9. → **Show Notification**: *Clipboard sent*
 10. **End If**
 
-Tip: turn on **Settings → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**, and when iOS asks for clipboard access, choose **Always Allow** for this shortcut.
+The first run asks for permission to send data to the PC and to read the clipboard; see [First run](#first-run-ios-asks-before-sending-anything).
 
 Bind it to a gesture: **Settings → Accessibility → Touch → Back Tap → Double Tap → Send Clipboard to PC**.
 
