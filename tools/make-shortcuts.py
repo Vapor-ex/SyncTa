@@ -193,8 +193,14 @@ def syncta_pair() -> tuple[Shortcut, dict]:
     data = sc.add("detect.dictionary", {"WFInput": token(qr_text.ref())}, "Pairing Data")
     marker = sc.value(data.ref(), "syncta", "Syncta Marker")
     g = sc.if_has_value(marker.ref())
+    # Save File names a text item by its type (".txt"), ignoring the ".json" in the path, so the
+    # other shortcuts couldn't find config.json. Name it explicitly, without an added extension.
+    named = sc.add("setitemname", {
+        "WFInput": token(qr_text.ref()), "WFName": text(CONFIG_PATH.rsplit("/", 1)[-1]),
+        "WFDontIncludeFileExtension": True,
+    }, "Config File")
     sc.add("documentpicker.save", {
-        "WFInput": token(qr_text.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
+        "WFInput": token(named.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
         "WFSaveFileOverwrite": True, "WFAskWhereToSave": False,
     })
     host = sc.value(data.ref(), "host", "PC Host")
