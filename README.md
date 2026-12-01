@@ -15,8 +15,8 @@
 Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** on the same Wi-Fi or hotspot — with **no app to install on Apple devices**. The Apple side is a handful of Shortcuts.
 
 - **Tiny Windows background app** — one 3 MB executable, ~17 MB of RAM, no Docker, no runtime.
-- **iPhone/iPad/Mac → PC:** share sheet → *Send to PC* (photos, files, text), or Back Tap → *Send Clipboard to PC*.
-- **PC → iPhone/iPad/Mac:** right-click a file → *Send to iPhone / Mac*, then *Get from PC* (or let an automation fetch it when you get home). *Get from PC* also copies the PC's clipboard to the device.
+- **iPhone/iPad/Mac → PC:** share sheet → *DropTa* (photos, files, text), or Back Tap → *CopyTa*.
+- **PC → iPhone/iPad/Mac:** right-click a file → *Send to iPhone / Mac*, then *GetTa* (or let an automation fetch it when you get home). *GetTa* also copies the PC's clipboard to the device.
 - **Encrypted** with HTTPS from a local certificate authority that is restricted to `.local` names and private IP ranges, plus a per-PC secret token.
 - **No typing addresses** — pair by scanning a QR code; pairing on one Apple device syncs to the others through iCloud.
 - **Private clipboard respected** — content that password managers mark as private is never shared.
@@ -29,14 +29,14 @@ Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** 
  iPhone / iPad / Mac                         Windows PC
 ┌────────────────────┐   HTTPS (LAN/hotspot)   ┌──────────────────────────┐
 │ Shortcuts:         │ ──────────────────────▶ │ syncta.exe (background)  │
-│  Send to PC        │   pc-name.local:47230   │  • clipboard  ⇄          │
-│  Send Clipboard    │ ◀────────────────────── │  • received files        │
-│  Get from PC       │                         │  • queue (right-click)   │
-│  Syncta Pair       │ ── http :47231 ───────▶ │  • CA certificate        │
+│  DropTa            │   pc-name.local:47230   │  • clipboard  ⇄          │
+│  CopyTa            │ ◀────────────────────── │  • received files        │
+│  GetTa             │                         │  • queue (right-click)   │
+│  SyncTa Pair       │ ── http :47231 ───────▶ │  • CA certificate        │
 └────────────────────┘   (certificate only)    └──────────────────────────┘
 ```
 
-Apple devices can't run background listeners without an app, so delivery to them is **pull-based**: the *Get from PC* shortcut fetches the queue and clipboard when you tap it, use Back Tap, or when an automation fires (for example *When I join my home Wi-Fi*).
+Apple devices can't run background listeners without an app, so delivery to them is **pull-based**: the *GetTa* shortcut fetches the queue and clipboard when you tap it, use Back Tap, or when an automation fires (for example *When I join my home Wi-Fi*).
 
 ## Install (Windows)
 
@@ -49,7 +49,7 @@ Apple devices can't run background listeners without an app, so delivery to them
 
 ## Set up your Apple devices
 
-See **[docs/shortcuts.md](docs/shortcuts.md)**: build the four shortcuts (≈10 minutes, once), scan the QR code with *Syncta Pair*, and trust the certificate. Because the settings live in iCloud Drive, your other Apple devices are paired automatically.
+See **[docs/shortcuts.md](docs/shortcuts.md)**: build the four shortcuts (≈10 minutes, once), scan the QR code with *SyncTa Pair*, and trust the certificate. Because the settings live in iCloud Drive, your other Apple devices are paired automatically.
 
 ## Commands
 
