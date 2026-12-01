@@ -1,18 +1,28 @@
 #!/bin/bash
-# Sign the shortcuts and attach them to a GitHub release, so users can install them with one tap.
-# Run on a Mac signed in to iCloud, with the GitHub CLI (gh) logged in:
-#   ./shortcuts/release.sh v0.2.0
-# GitHub Actions can't do this step: signing requires an Apple ID on a Mac.
+# Sign the shortcuts and commit them to shortcuts/signed/. Every GitHub release then attaches them
+# automatically, so this is only needed when tools/make-shortcuts.py changes (CI warns when the
+# signed copies are older than the sources).
+#
+# Run on a Mac signed in to iCloud, with git and the GitHub CLI (gh) logged in:
+#   ./shortcuts/release.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-tag="${1:?usage: ./shortcuts/release.sh <tag>, e.g. v0.1.0}"
 command -v gh >/dev/null || { echo "Install the GitHub CLI first: brew install gh && gh auth login"; exit 1; }
-gh release view "$tag" >/dev/null 2>&1 || { echo "Release $tag does not exist yet (push the tag and wait for the Release workflow)."; exit 1; }
 
-git fetch --quiet --tags
-git checkout --quiet "$tag" -- shortcuts/unsigned   # sign exactly the shortcuts of this release
+git switch --quiet main
+git pull --quiet --ff-only
 ./shortcuts/sign.sh
-gh release upload "$tag" shortcuts/signed/*.shortcut --clobber
-git checkout --quiet HEAD -- shortcuts/unsigned
-echo "Attached signed shortcuts to $tag:"
-gh release view "$tag" --json assets --jq '.assets[].name'
+(cd shortcuts/unsigned && shasum -a 256 *.shortcut) > shortcuts/signed/SOURCE.sha256
+
+if git diff --quiet -- shortcuts/signed && [ -z "$(git ls-files --others --exclude-standard shortcuts/signed)" ]; then
+  echo "Signed shortcuts are already up to date."; exit 0
+fi
+branch="shortcuts/signed-$(date +%Y%m%d-%H%M%S)"
+git switch --quiet -c "$branch"
+git add shortcuts/signed
+git commit --quiet -m "Signed shortcuts from $(git rev-parse --short main)"
+git push --quiet -u origin "$branch"
+gh pr create --fill
+gh pr merge --auto --squash
+git switch --quiet main
+echo "Opened a pull request with the signed shortcuts. Once it merges, tag the release as usual."

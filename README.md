@@ -33,6 +33,19 @@
 
 Windows shows a notification when something arrives; click it to open the file's folder. Everything travels directly over your Wi-Fi (or your iPhone's hotspot), encrypted, without any cloud service or account.
 
+## Get the shortcuts
+
+On your iPhone, iPad or Mac, tap each one and choose **Add Shortcut**:
+
+| | Shortcut | What it does |
+|---|---|---|
+| 🔗 | **[SyncTa Pair](https://github.com/Vapor-ex/SyncTa/releases/latest/download/SyncTa.Pair.shortcut)** | Scans the pairing code (once) |
+| 🔗 | **[DropTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/DropTa.shortcut)** | Sends photos and files to Windows |
+| 🔗 | **[CopyTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/CopyTa.shortcut)** | Sends your clipboard to Windows |
+| 🔗 | **[GetTa](https://github.com/Vapor-ex/SyncTa/releases/latest/download/GetTa.shortcut)** | Gets the Windows clipboard and files |
+
+Then follow [the setup](#set-up-about-5-minutes) below.
+
 ## Set up (about 5 minutes)
 
 ### 1. On Windows
@@ -46,7 +59,7 @@ Windows shows a notification when something arrives; click it to open the file's
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows-pair-dark.png">
-    <img src="docs/images/windows-pair-light.png" width="300" alt="SyncTa pairing window: a QR code and four numbered steps">
+    <img src="docs/images/windows-pair-light.png" width="480" alt="SyncTa pairing window: a QR code to get the shortcuts, the pairing QR code, and the certificate steps">
   </picture>
 </p>
 
@@ -54,8 +67,8 @@ SyncTa now lives in the **tray** (the paper plane near the clock), starts when y
 
 ### 2. On your iPhone or iPad
 
-1. **Get the shortcuts.** Open the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) in Safari on your iPhone, tap each `.shortcut` file (**SyncTa Pair**, **DropTa**, **CopyTa**, **GetTa**) and tap **Add Shortcut**.
-2. **Scan.** Run **SyncTa Pair** and point the camera at the QR code. Tap **Allow** when asked ([what to expect](#first-run-what-to-expect)).
+1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app, or open [Get the shortcuts](#get-the-shortcuts) on your iPhone. Tap each one and choose **Add Shortcut**.
+2. **Pair.** Run **SyncTa Pair** and scan the large QR code. Tap **Allow** when asked ([what to expect](#first-run-what-to-expect)).
 3. **Install the certificate.** Open **Settings → General → VPN & Device Management**, tap **SyncTa Local CA**, then **Install** (enter your passcode).
 4. **Trust it.** **Settings → General → About → Certificate Trust Settings**, turn on **SyncTa Local CA**.
 5. **Try it.** Copy some text, run **CopyTa**, and paste on Windows (Ctrl+V).
@@ -66,6 +79,7 @@ Your **other Apple devices** signed in to the same Apple Account get the pairing
 
 - **Windows 11 right-click menu.** By default *CopyTa to iPhone / Mac* is under **Show more options** (or Shift + right-click). To put it in the main menu, click the tray icon → **Right-click "CopyTa" (Windows 11 menu)** and approve the administrator prompt once. If it shows up inside **App extensions**, turn on **SyncTa** in **Settings → Personalization → Context menu**.
 - **Back Tap.** On iPhone: **Settings → Accessibility → Touch → Back Tap → Double Tap → CopyTa**. Double-tap the back of your phone to send its clipboard.
+- **On a Mac.** Right-click files in Finder → **Quick Actions → DropTa**, and find **CopyTa** and **GetTa** in the Shortcuts menu in the menu bar. If DropTa is missing from Quick Actions, turn it on in **System Settings → General → Login Items & Extensions → Finder**.
 - **Automatic GetTa.** In the Shortcuts app: **Automation → + → Wi-Fi → your home network → Run Immediately → GetTa**. Files you right-clicked arrive when you get home.
 
 <p align="center">
@@ -149,7 +163,7 @@ Technical details, the API, commands and build instructions: **[docs/technical.m
 - [x] Native Windows 11 right-click menu entry
 - [x] Light and dark mode, acrylic pairing window
 - [ ] Code signing by a public certificate authority (SignPath Foundation)
-- [ ] Mac: Finder Quick Actions and menu bar for the shortcuts
+- [x] Mac: Finder Quick Action and menu bar for the shortcuts
 - [ ] Folder sending, images on the clipboard
 
 ## License

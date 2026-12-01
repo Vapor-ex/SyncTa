@@ -75,5 +75,5 @@ Requires Rust (stable) and the MSVC build tools (the Windows SDK's resource comp
 
 - **Windows 11 menu package:** `tools/make-cert.ps1` creates the signing certificate once; `tools/make-package.ps1` builds and signs `SyncTa.msix` (needs the Windows SDK's `makeappx` and `signtool`). Releases do this in CI from repository secrets.
 - **Icons:** the logo lives in `assets/` as SVG. After changing it, regenerate the icon, PNGs, social preview and package logos with `python tools/make-icons.py` (needs Pillow).
-- **Shortcuts:** `python tools/make-shortcuts.py` generates the unsigned shortcuts; `shortcuts/release.sh <tag>` signs them on a Mac and attaches them to a release. See [shortcuts.md](shortcuts.md).
+- **Shortcuts:** `python tools/make-shortcuts.py` generates the unsigned shortcuts; `shortcuts/release.sh` signs them on a Mac and commits them, and every release attaches the signed files. See [shortcuts.md](shortcuts.md).
 - **End-to-end test:** `python tests/e2e.py` (starts `SyncTa.exe serve` and exercises the API over strict TLS).

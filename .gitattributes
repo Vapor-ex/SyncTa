@@ -1,0 +1,3 @@
+# Shortcut files are hashed byte for byte (shortcuts/signed/SOURCE.sha256): never convert line endings.
+*.shortcut binary
+shortcuts/signed/SOURCE.sha256 text eol=lf

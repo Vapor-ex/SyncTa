@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>WFQuickActionSurfaces</key>
+	<array/>
 	<key>WFWorkflowActions</key>
 	<array>
 		<dict>
@@ -12,7 +14,7 @@
 				<key>CustomOutputName</key>
 				<string>SyncTa Config File</string>
 				<key>UUID</key>
-				<string>D3AF91A2-385F-46B9-BED4-8F613CD2EE9A</string>
+				<string>CFA7F804-5A7C-5914-82C4-125ECBCF7E9A</string>
 				<key>WFFileErrorIfNotFound</key>
 				<true/>
 				<key>WFGetFilePath</key>
@@ -39,7 +41,7 @@
 				<key>CustomOutputName</key>
 				<string>SyncTa Config</string>
 				<key>UUID</key>
-				<string>A49E603D-C27A-4435-8AE1-18F17CF8737F</string>
+				<string>61F266AA-B6F1-5170-94DF-D23E1B5B03B1</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -47,7 +49,7 @@
 						<key>OutputName</key>
 						<string>SyncTa Config File</string>
 						<key>OutputUUID</key>
-						<string>D3AF91A2-385F-46B9-BED4-8F613CD2EE9A</string>
+						<string>CFA7F804-5A7C-5914-82C4-125ECBCF7E9A</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -64,7 +66,7 @@
 				<key>CustomOutputName</key>
 				<string>Windows Host</string>
 				<key>UUID</key>
-				<string>EF446781-1777-4CD5-8A7A-C0A131503F99</string>
+				<string>962B5284-0E5A-5FB9-8D9B-56ACCCB85863</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -86,7 +88,7 @@
 						<key>OutputName</key>
 						<string>SyncTa Config</string>
 						<key>OutputUUID</key>
-						<string>A49E603D-C27A-4435-8AE1-18F17CF8737F</string>
+						<string>61F266AA-B6F1-5170-94DF-D23E1B5B03B1</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -103,7 +105,7 @@
 				<key>CustomOutputName</key>
 				<string>Windows Port</string>
 				<key>UUID</key>
-				<string>437117A1-CB58-4A08-A05A-00F895AE5D14</string>
+				<string>83C14DFD-761B-50BC-98D7-B9EE9793E042</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -125,7 +127,7 @@
 						<key>OutputName</key>
 						<string>SyncTa Config</string>
 						<key>OutputUUID</key>
-						<string>A49E603D-C27A-4435-8AE1-18F17CF8737F</string>
+						<string>61F266AA-B6F1-5170-94DF-D23E1B5B03B1</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -142,7 +144,7 @@
 				<key>CustomOutputName</key>
 				<string>Windows Token</string>
 				<key>UUID</key>
-				<string>075321EE-D9D6-4037-8AF6-E658059F90F7</string>
+				<string>BAF38588-9E45-520D-835C-16F15E01E854</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -164,7 +166,7 @@
 						<key>OutputName</key>
 						<string>SyncTa Config</string>
 						<key>OutputUUID</key>
-						<string>A49E603D-C27A-4435-8AE1-18F17CF8737F</string>
+						<string>61F266AA-B6F1-5170-94DF-D23E1B5B03B1</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -181,7 +183,7 @@
 				<key>CustomOutputName</key>
 				<string>Windows Name</string>
 				<key>UUID</key>
-				<string>5F7B6D2C-7FED-4F38-85A3-9C54507169DB</string>
+				<string>A28C0B10-9FBC-5F4C-AB59-5C3F0860F47E</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -203,7 +205,7 @@
 						<key>OutputName</key>
 						<string>SyncTa Config</string>
 						<key>OutputUUID</key>
-						<string>A49E603D-C27A-4435-8AE1-18F17CF8737F</string>
+						<string>61F266AA-B6F1-5170-94DF-D23E1B5B03B1</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -220,7 +222,7 @@
 				<key>CustomOutputName</key>
 				<string>SyncTa API</string>
 				<key>UUID</key>
-				<string>48C26891-C737-439B-8372-DED2922B91B5</string>
+				<string>C764F361-756D-573C-A0CD-F83189B9D4CF</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -232,7 +234,7 @@
 								<key>OutputName</key>
 								<string>Windows Port</string>
 								<key>OutputUUID</key>
-								<string>437117A1-CB58-4A08-A05A-00F895AE5D14</string>
+								<string>83C14DFD-761B-50BC-98D7-B9EE9793E042</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -241,7 +243,7 @@
 								<key>OutputName</key>
 								<string>Windows Host</string>
 								<key>OutputUUID</key>
-								<string>EF446781-1777-4CD5-8A7A-C0A131503F99</string>
+								<string>962B5284-0E5A-5FB9-8D9B-56ACCCB85863</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -262,7 +264,7 @@
 				<key>CustomOutputName</key>
 				<string>SyncTa Auth</string>
 				<key>UUID</key>
-				<string>980FE9E7-1F4F-49A8-9778-E7E32FAE32F7</string>
+				<string>E8891DBC-4242-58CF-ACD4-5DF7AD8E74C1</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -274,7 +276,7 @@
 								<key>OutputName</key>
 								<string>Windows Token</string>
 								<key>OutputUUID</key>
-								<string>075321EE-D9D6-4037-8AF6-E658059F90F7</string>
+								<string>BAF38588-9E45-520D-835C-16F15E01E854</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -295,7 +297,7 @@
 				<key>CustomOutputName</key>
 				<string>Clipboard</string>
 				<key>UUID</key>
-				<string>CE477799-5CD3-42EA-A210-778950605108</string>
+				<string>0AF16E83-0231-5F06-B778-92CF3199E0BC</string>
 			</dict>
 		</dict>
 		<dict>
@@ -304,7 +306,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>BCED85BD-506F-4783-8281-45A2E40D5A60</string>
+				<string>62FDFAB3-C3D1-52F5-8B7C-12E6FB91FE52</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -320,7 +322,7 @@
 							<key>OutputName</key>
 							<string>Clipboard</string>
 							<key>OutputUUID</key>
-							<string>CE477799-5CD3-42EA-A210-778950605108</string>
+							<string>0AF16E83-0231-5F06-B778-92CF3199E0BC</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -340,7 +342,7 @@
 				<key>ShowHeaders</key>
 				<true/>
 				<key>UUID</key>
-				<string>63B4EEEB-B7F2-42F0-AAF4-D61AF98407C5</string>
+				<string>25C69EEF-1952-594E-BCF2-2507A3D1ED3A</string>
 				<key>WFHTTPBodyType</key>
 				<string>JSON</string>
 				<key>WFHTTPHeaders</key>
@@ -375,7 +377,7 @@
 												<key>OutputName</key>
 												<string>SyncTa Auth</string>
 												<key>OutputUUID</key>
-												<string>980FE9E7-1F4F-49A8-9778-E7E32FAE32F7</string>
+												<string>E8891DBC-4242-58CF-ACD4-5DF7AD8E74C1</string>
 												<key>Type</key>
 												<string>ActionOutput</string>
 											</dict>
@@ -426,7 +428,7 @@
 												<key>OutputName</key>
 												<string>Clipboard</string>
 												<key>OutputUUID</key>
-												<string>CE477799-5CD3-42EA-A210-778950605108</string>
+												<string>0AF16E83-0231-5F06-B778-92CF3199E0BC</string>
 												<key>Type</key>
 												<string>ActionOutput</string>
 											</dict>
@@ -454,7 +456,7 @@
 								<key>OutputName</key>
 								<string>SyncTa API</string>
 								<key>OutputUUID</key>
-								<string>48C26891-C737-439B-8372-DED2922B91B5</string>
+								<string>C764F361-756D-573C-A0CD-F83189B9D4CF</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -483,7 +485,7 @@
 								<key>OutputName</key>
 								<string>Windows Name</string>
 								<key>OutputUUID</key>
-								<string>5F7B6D2C-7FED-4F38-85A3-9C54507169DB</string>
+								<string>A28C0B10-9FBC-5F4C-AB59-5C3F0860F47E</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -504,9 +506,9 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>BCED85BD-506F-4783-8281-45A2E40D5A60</string>
+				<string>62FDFAB3-C3D1-52F5-8B7C-12E6FB91FE52</string>
 				<key>UUID</key>
-				<string>959B3959-81D4-4007-93FB-1836604EA916</string>
+				<string>77B0BE45-B27E-5E56-BFDE-EC257479741B</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
@@ -537,6 +539,7 @@
 	<array/>
 	<key>WFWorkflowTypes</key>
 	<array>
+		<string>MenuBar</string>
 		<string>WFWorkflowTypeShowInSearch</string>
 	</array>
 </dict>

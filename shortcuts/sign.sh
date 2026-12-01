@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sign SyncTa's generated shortcuts so iPhone, iPad and Mac can import them.
 # Run on a Mac signed in to iCloud:   ./shortcuts/sign.sh
-# Output: shortcuts/signed/*.shortcut  (AirDrop them to your iPhone/iPad, or double-click on the Mac)
+# Output: shortcuts/signed/*.shortcut  (to publish them, use ./shortcuts/release.sh instead)
 set -euo pipefail
 cd "$(dirname "$0")"
 command -v shortcuts >/dev/null || { echo "The 'shortcuts' command needs macOS 12 or later."; exit 1; }

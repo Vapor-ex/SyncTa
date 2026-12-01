@@ -42,25 +42,23 @@ use crate::theme::{self, Canvas};
 use crate::tray::{message_box, shell_open, wide};
 
 const CLASS: &str = "SyncTa.Pair";
-const RELEASES: &str = "https://github.com/Vapor-ex/SyncTa/releases/latest";
+/// Opened by the "Get the shortcuts" QR code (scanned with the Camera app) or by clicking it. It is a
+/// README section, so the install links (e.g. iCloud links) can change without a new SyncTa build.
+const SHORTCUTS_URL: &str = "https://github.com/Vapor-ex/SyncTa#get-the-shortcuts";
 
 /// Client size at 100 % scaling.
-const W: i32 = 352;
-const H: i32 = 540;
+const W: i32 = 560;
+const H: i32 = 516;
 
-const STEPS: [(&str, &str); 4] = [
-    (
-        "Get the shortcuts  \u{2197}",
-        "On iPhone: latest SyncTa release",
-    ),
-    ("Scan this code", "Run SyncTa Pair, tap Allow"),
+/// After pairing: install and trust the certificate (steps 3 and 4).
+const TRUST_STEPS: [(&str, &str); 2] = [
     (
         "Install the profile",
-        "General \u{2192} VPN & Device Management",
+        "Settings \u{2192} General \u{2192} VPN & Device Management \u{2192} SyncTa Local CA",
     ),
     (
         "Trust the certificate",
-        "General \u{2192} About \u{2192} Certificate Trust Settings",
+        "Settings \u{2192} General \u{2192} About \u{2192} Certificate Trust Settings",
     ),
 ];
 
@@ -74,9 +72,26 @@ static LINK: Mutex<RECT> = Mutex::new(RECT {
 });
 static PAIR: Mutex<Option<PairInfo>> = Mutex::new(None);
 
-struct PairInfo {
+struct Qr {
     modules: Vec<bool>,
     width: usize,
+}
+
+fn qr(data: &[u8]) -> Result<Qr> {
+    let code = qrcode::QrCode::new(data).map_err(|e| anyhow::anyhow!("QR code: {e:?}"))?;
+    Ok(Qr {
+        modules: code
+            .to_colors()
+            .into_iter()
+            .map(|c| c == qrcode::Color::Dark)
+            .collect(),
+        width: code.width(),
+    })
+}
+
+struct PairInfo {
+    pairing: Qr,
+    shortcuts: Qr,
     address: String,
 }
 
@@ -85,15 +100,9 @@ fn pair_info() -> Result<PairInfo> {
     let ca = std::fs::read(config::config_dir().join("tls").join("ca.cer"))?;
     let fingerprint = crate::tls::fingerprint(&ca);
     let payload = crate::setup::pairing_payload(&cfg, &fingerprint).to_string();
-    let code =
-        qrcode::QrCode::new(payload.as_bytes()).map_err(|e| anyhow::anyhow!("QR code: {e:?}"))?;
     Ok(PairInfo {
-        modules: code
-            .to_colors()
-            .into_iter()
-            .map(|c| c == qrcode::Color::Dark)
-            .collect(),
-        width: code.width(),
+        pairing: qr(payload.as_bytes())?,
+        shortcuts: qr(SHORTCUTS_URL.as_bytes())?,
         address: format!("{}:{}", config::mdns_name(), cfg.https_port),
     })
 }
@@ -300,173 +309,255 @@ unsafe fn draw_logo(hdc: HDC, x: i32, y: i32, size: i32) {
     }
 }
 
-unsafe fn draw(hwnd: HWND, hdc: HDC, c: &Canvas) {
-    let dpi = GetDpiForWindow(hwnd) as i32;
-    let s = |v: i32| v * dpi / 96;
-    let p = palette(theme::is_dark());
-    let w = c.width;
-    if !GLASS.load(Ordering::SeqCst) {
-        c.rect(0, 0, c.width, c.height, p.background, 1.0);
-    }
-    let theme = OpenThemeData(hwnd, wide("WINDOW").as_ptr());
-    let title = font(s(20), 600);
-    let body = font(s(13), 400);
-    let step = font(s(14), 600);
-    let hint = font(s(12), 400);
-    let number = font(s(12), 700);
-
-    // Header: logo, title, one-line instruction.
-    draw_logo(hdc, s(24), s(20), s(40));
-    let (tx, right) = (s(76), w - s(24));
-    text(
-        hdc,
-        theme,
-        title,
-        "Pair a device",
-        RECT {
-            left: tx,
-            top: s(18),
-            right,
-            bottom: s(42),
-        },
-        p.text,
-        DT_LEFT,
-    );
-    text(
-        hdc,
-        theme,
-        body,
-        "Scan with your iPhone or iPad",
-        RECT {
-            left: tx,
-            top: s(42),
-            right,
-            bottom: s(62),
-        },
-        p.muted,
-        DT_LEFT,
-    );
-
-    // QR code on a white card (always white: scanners need dark-on-light).
-    let card = s(232);
-    let (cx, cy) = ((w - card) / 2, s(76));
-    let radius = s(12) as f32;
-    if p.qr_border_alpha > 0.0 {
+/// A QR code on a white rounded card (always white: scanners need dark-on-light), centred in the
+/// `box_size` square at (x, y). Modules are whole pixels for a crisp scan, so the card hugs the code.
+fn draw_qr(c: &Canvas, code: &Qr, x: i32, y: i32, box_size: i32, radius: f32, border_alpha: f32) {
+    let margin = (box_size / 14).max(6);
+    let cell = ((box_size - 2 * margin) / code.width as i32).max(1);
+    let size = cell * code.width as i32;
+    let card = size + 2 * margin;
+    let (x, y) = (x + (box_size - card) / 2, y + (box_size - card) / 2);
+    if border_alpha > 0.0 {
         c.round_rect(
-            cx - 1,
-            cy - 1,
+            x - 1,
+            y - 1,
             card + 2,
             card + 2,
             radius + 1.0,
             0x000000,
-            p.qr_border_alpha,
+            border_alpha,
         );
     }
-    c.round_rect(cx, cy, card, card, radius, 0xFFFFFF, 1.0);
-    let address = if let Some(info) = PAIR.lock().unwrap().as_ref() {
-        let cell = ((card - s(20)) / info.width as i32).max(1);
-        let size = cell * info.width as i32;
-        let (ox, oy) = (cx + (card - size) / 2, cy + (card - size) / 2);
-        for (i, &dark) in info.modules.iter().enumerate() {
-            if dark {
-                let (mx, my) = ((i % info.width) as i32, (i / info.width) as i32);
-                c.rect(ox + mx * cell, oy + my * cell, cell, cell, 0x0F172A, 1.0);
-            }
+    c.round_rect(x, y, card, card, radius, 0xFFFFFF, 1.0);
+    let (ox, oy) = (x + margin, y + margin);
+    for (i, &dark) in code.modules.iter().enumerate() {
+        if dark {
+            let (mx, my) = ((i % code.width) as i32, (i / code.width) as i32);
+            c.rect(ox + mx * cell, oy + my * cell, cell, cell, 0x0F172A, 1.0);
         }
-        info.address.clone()
-    } else {
-        String::new()
+    }
+}
+
+struct Ctx<'a> {
+    hdc: HDC,
+    theme: HTHEME,
+    canvas: &'a Canvas,
+    palette: Palette,
+    dpi: i32,
+    step: HFONT,
+    hint: HFONT,
+    number: HFONT,
+}
+
+impl Ctx<'_> {
+    fn s(&self, v: i32) -> i32 {
+        v * self.dpi / 96
+    }
+
+    /// A numbered heading: round badge, bold label, muted hint underneath.
+    #[allow(clippy::too_many_arguments)]
+    unsafe fn heading(
+        &self,
+        x: i32,
+        y: i32,
+        right: i32,
+        n: usize,
+        label: &str,
+        detail: &str,
+        colour: u32,
+    ) {
+        let p = &self.palette;
+        let d = self.s(24);
+        let by = y + self.s(9);
+        self.canvas
+            .round_rect(x, by, d, d, d as f32 / 2.0, p.badge, 1.0);
+        let badge = RECT {
+            left: x,
+            top: by,
+            right: x + d,
+            bottom: by + d,
+        };
+        text(
+            self.hdc,
+            self.theme,
+            self.number,
+            &n.to_string(),
+            badge,
+            p.badge_text,
+            DT_CENTER,
+        );
+        let lx = x + self.s(36);
+        let label_rect = RECT {
+            left: lx,
+            top: y + self.s(3),
+            right,
+            bottom: y + self.s(22),
+        };
+        text(
+            self.hdc, self.theme, self.step, label, label_rect, colour, DT_LEFT,
+        );
+        let detail_rect = RECT {
+            left: lx,
+            top: y + self.s(21),
+            right,
+            bottom: y + self.s(39),
+        };
+        text(
+            self.hdc,
+            self.theme,
+            self.hint,
+            detail,
+            detail_rect,
+            p.muted,
+            DT_LEFT,
+        );
+    }
+}
+
+unsafe fn draw(hwnd: HWND, hdc: HDC, c: &Canvas) {
+    let dpi = GetDpiForWindow(hwnd) as i32;
+    let s = |v: i32| v * dpi / 96;
+    let palette = palette(theme::is_dark());
+    let w = c.width;
+    if !GLASS.load(Ordering::SeqCst) {
+        c.rect(0, 0, c.width, c.height, palette.background, 1.0);
+    }
+    let guard = PAIR.lock().unwrap();
+    let Some(info) = guard.as_ref() else {
+        return;
+    };
+    let theme = OpenThemeData(hwnd, wide("WINDOW").as_ptr());
+    let title = font(s(20), 600);
+    let body = font(s(13), 400);
+    let cx = Ctx {
+        hdc,
+        theme,
+        canvas: c,
+        palette,
+        dpi,
+        step: font(s(14), 600),
+        hint: font(s(12), 400),
+        number: font(s(12), 700),
+    };
+    let p = &cx.palette;
+
+    // Header: logo, title, one-line summary.
+    draw_logo(hdc, s(24), s(20), s(40));
+    let (tx, right) = (s(76), w - s(24));
+    let r = RECT {
+        left: tx,
+        top: s(18),
+        right,
+        bottom: s(42),
+    };
+    text(hdc, theme, title, "Pair a device", r, p.text, DT_LEFT);
+    let r = RECT {
+        left: tx,
+        top: s(42),
+        right,
+        bottom: s(62),
+    };
+    text(
+        hdc,
+        theme,
+        body,
+        "Two scans with your iPhone or iPad, then trust the certificate",
+        r,
+        p.muted,
+        DT_LEFT,
+    );
+
+    // Two columns: 1. get the shortcuts (Camera app), 2. pair (SyncTa Pair).
+    let top = s(80);
+    let column_h = s(292);
+    let radius = s(12) as f32;
+    let (lx, lw) = (s(16), s(216));
+    let (rx, rw) = (s(248), w - s(264));
+    c.round_rect(lx, top, lw, column_h, s(8) as f32, p.card, p.card_alpha);
+    c.round_rect(rx, top, rw, column_h, s(8) as f32, p.card, p.card_alpha);
+    let (small, big, qr_top) = (s(160), s(220), top + s(58));
+
+    cx.heading(
+        lx + s(12),
+        top + s(8),
+        lx + lw - s(8),
+        1,
+        "Get the shortcuts  \u{2197}",
+        "Scan with the Camera app",
+        p.link,
+    );
+    draw_qr(
+        c,
+        &info.shortcuts,
+        lx + (lw - small) / 2,
+        qr_top + (big - small) / 2,
+        small,
+        radius,
+        p.qr_border_alpha,
+    );
+    *LINK.lock().unwrap() = RECT {
+        left: lx,
+        top,
+        right: lx + lw,
+        bottom: top + column_h,
     };
 
-    // Steps: a numbered badge, a short title and a shorter hint each.
+    cx.heading(
+        rx + s(12),
+        top + s(8),
+        rx + rw - s(8),
+        2,
+        "Pair",
+        "Scan with SyncTa Pair, tap Allow",
+        p.text,
+    );
+    draw_qr(
+        c,
+        &info.pairing,
+        rx + (rw - big) / 2,
+        qr_top,
+        big,
+        radius,
+        p.qr_border_alpha,
+    );
+
+    // Steps 3 and 4: install and trust the certificate.
     let (row, pad) = (s(42), s(6));
-    let top = cy + card + s(14);
+    let steps_top = top + column_h + s(12);
+    let steps_h = row * TRUST_STEPS.len() as i32 + 2 * pad;
     c.round_rect(
         s(16),
-        top,
+        steps_top,
         w - s(32),
-        row * STEPS.len() as i32 + 2 * pad,
+        steps_h,
         s(8) as f32,
         p.card,
         p.card_alpha,
     );
-    for (i, (label, detail)) in STEPS.iter().enumerate() {
-        let ry = top + pad + i as i32 * row;
-        let d = s(24);
-        let (bx, by) = (s(30), ry + (row - d) / 2);
-        c.round_rect(bx, by, d, d, d as f32 / 2.0, p.badge, 1.0);
-        text(
-            hdc,
-            theme,
-            number,
-            &(i + 1).to_string(),
-            RECT {
-                left: bx,
-                top: by,
-                right: bx + d,
-                bottom: by + d,
-            },
-            p.badge_text,
-            DT_CENTER,
-        );
-        let colour = if i == 0 { p.link } else { p.text };
-        let (lx, lr) = (s(66), w - s(28));
-        text(
-            hdc,
-            theme,
-            step,
+    for (i, (label, detail)) in TRUST_STEPS.iter().enumerate() {
+        cx.heading(
+            s(28),
+            steps_top + pad + i as i32 * row,
+            w - s(28),
+            i + 3,
             label,
-            RECT {
-                left: lx,
-                top: ry + s(3),
-                right: lr,
-                bottom: ry + s(22),
-            },
-            colour,
-            DT_LEFT,
-        );
-        text(
-            hdc,
-            theme,
-            hint,
             detail,
-            RECT {
-                left: lx,
-                top: ry + s(21),
-                right: lr,
-                bottom: ry + s(39),
-            },
-            p.muted,
-            DT_LEFT,
+            p.text,
         );
-        if i == 0 {
-            *LINK.lock().unwrap() = RECT {
-                left: s(16),
-                top: ry,
-                right: w - s(16),
-                bottom: ry + row,
-            };
-        }
     }
 
-    // Footer: where Apple devices connect, and a reminder that the code is a key.
-    let fy = top + row * STEPS.len() as i32 + 2 * pad + s(8);
-    text(
-        hdc,
-        theme,
-        hint,
-        &format!("{address}  \u{00B7}  Keep this code private"),
-        RECT {
-            left: s(24),
-            top: fy,
-            right: w - s(24),
-            bottom: fy + s(20),
-        },
-        p.muted,
-        DT_CENTER,
-    );
+    // Footer: where Apple devices connect, and a reminder that the pairing code is a key.
+    let fy = steps_top + steps_h + s(8);
+    let footer = format!("{}  \u{00B7}  Keep the pairing code private", info.address);
+    let r = RECT {
+        left: s(24),
+        top: fy,
+        right: w - s(24),
+        bottom: fy + s(20),
+    };
+    text(hdc, theme, cx.hint, &footer, r, p.muted, DT_CENTER);
 
-    for f in [title, body, step, hint, number] {
+    for f in [title, body, cx.step, cx.hint, cx.number] {
         DeleteObject(f as _);
     }
     if theme != 0 {
@@ -534,7 +625,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
                 ((lparam >> 16) & 0xFFFF) as i16 as i32,
             );
             if in_link(x, y) {
-                shell_open(RELEASES, None);
+                shell_open(SHORTCUTS_URL, None);
             }
             0
         }
