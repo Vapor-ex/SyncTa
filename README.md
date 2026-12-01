@@ -67,7 +67,7 @@ SyncTa now lives in the **tray** (the paper plane near the clock), starts when y
 
 ### 2. On your iPhone or iPad
 
-1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app, or open [Get the shortcuts](#get-the-shortcuts) on your iPhone. Tap each one and choose **Add Shortcut**.
+1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app (it opens [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/)), or use the links in [Get the shortcuts](#get-the-shortcuts). Tap each one and choose **Add Shortcut**.
 2. **Pair.** Run **SyncTa Pair** and scan the large QR code. Tap **Allow** when asked ([what to expect](#first-run-what-to-expect)).
 3. **Install the certificate.** Open **Settings → General → VPN & Device Management**, tap **SyncTa Local CA**, then **Install** (enter your passcode).
 4. **Trust it.** **Settings → General → About → Certificate Trust Settings**, turn on **SyncTa Local CA**.

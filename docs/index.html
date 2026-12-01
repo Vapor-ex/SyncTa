@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SyncTa · Get the shortcuts</title>
+<meta name="description" content="Add the four SyncTa shortcuts to your iPhone, iPad or Mac.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='60' fill='%231E293B'/%3E%3Cg transform='translate(128 128) scale(0.88) translate(-128 -136)'%3E%3Cpolygon points='207.3,66.8 129.6,126.3 129.6,205.2 168.4,167.6' fill='%23475569'/%3E%3Cpolygon points='207.3,66.8 129.6,126.3 28,101.2' fill='%2394A3B8'/%3E%3Cpolygon points='207.3,66.8 129.6,126.3 228,126.1' fill='%23E2E8F0'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #F2F2F7; --card: #FFFFFF; --text: #0F172A; --muted: #5B6472; --line: rgba(15, 23, 42, .08);
+    --button: #1E293B; --button-text: #FFFFFF;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0B1220; --card: #172033; --text: #F1F5F9; --muted: #A3ADBD; --line: rgba(255, 255, 255, .08);
+            --button: #E2E8F0; --button-text: #0F172A; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 480px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 16px 40px; }
+  header { text-align: center; margin-bottom: 22px; }
+  header svg { width: 72px; height: 72px; }
+  h1 { font-size: 26px; margin: 10px 0 4px; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); }
+  ol { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 16px; overflow: hidden;
+       border: 1px solid var(--line); }
+  li { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; }
+  li + li { border-top: 1px solid var(--line); }
+  .name { font-weight: 650; }
+  .what { color: var(--muted); font-size: 14px; }
+  .text { flex: 1; min-width: 0; }
+  a.add {
+    flex: none; text-decoration: none; background: var(--button); color: var(--button-text);
+    font-weight: 650; font-size: 15px; padding: 8px 16px; border-radius: 999px;
+  }
+  a.add:active { opacity: .7; }
+  .next { margin: 20px 4px 0; color: var(--muted); font-size: 15px; }
+  .next b { color: var(--text); }
+  footer { margin-top: 28px; text-align: center; font-size: 14px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <svg viewBox="0 0 256 256" role="img" aria-label="SyncTa logo">
+      <rect width="256" height="256" rx="60" fill="#1E293B"/>
+      <g transform="translate(128 128) scale(0.88) translate(-128 -136)">
+        <polygon points="207.3,66.8 129.6,126.3 129.6,205.2 168.4,167.6" fill="#475569"/>
+        <polygon points="207.3,66.8 129.6,126.3 28,101.2" fill="#94A3B8"/>
+        <polygon points="207.3,66.8 129.6,126.3 228,126.1" fill="#E2E8F0"/>
+      </g>
+    </svg>
+    <h1>Get the shortcuts</h1>
+    <p>Tap <b>Add</b> on each, then <b>Add Shortcut</b>.</p>
+  </header>
+
+  <!-- Install links. Prefer iCloud links (https://www.icloud.com/shortcuts/…): they open the Shortcuts
+       app directly. Until then, the signed files from the latest GitHub release. -->
+  <ol>
+    <li>
+      <div class="text"><div class="name">SyncTa Pair</div><div class="what">Scans the pairing code, once</div></div>
+      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/SyncTa.Pair.shortcut">Add</a>
+    </li>
+    <li>
+      <div class="text"><div class="name">DropTa</div><div class="what">Send photos and files to Windows</div></div>
+      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/DropTa.shortcut">Add</a>
+    </li>
+    <li>
+      <div class="text"><div class="name">CopyTa</div><div class="what">Send your clipboard to Windows</div></div>
+      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/CopyTa.shortcut">Add</a>
+    </li>
+    <li>
+      <div class="text"><div class="name">GetTa</div><div class="what">Get the Windows clipboard and files</div></div>
+      <a class="add" href="https://github.com/Vapor-ex/SyncTa/releases/latest/download/GetTa.shortcut">Add</a>
+    </li>
+  </ol>
+
+  <p class="next"><b>Next:</b> run <b>SyncTa Pair</b> and scan the large code in the pairing window on Windows.</p>
+
+  <footer><a href="https://github.com/Vapor-ex/SyncTa#set-up-about-5-minutes">Full setup guide</a></footer>
+</main>
+</body>
+</html>
