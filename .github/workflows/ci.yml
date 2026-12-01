@@ -32,23 +32,23 @@ jobs:
         run: cargo build --release --locked
       - name: Binary size
         shell: pwsh
-        run: '"syncta.exe: {0:N2} MB" -f ((Get-Item target/release/syncta.exe).Length / 1MB)'
+        run: '"SyncTa.exe: {0:N2} MB" -f ((Get-Item target/release/SyncTa.exe).Length / 1MB)'
       - name: End-to-end (real HTTPS server)
         shell: pwsh
         run: |
-          $server = Start-Process target/release/syncta.exe -ArgumentList serve -PassThru
+          $server = Start-Process target/release/SyncTa.exe -ArgumentList serve -PassThru
           $ready = $false
           foreach ($i in 1..40) {
             try { (New-Object Net.Sockets.TcpClient).Connect('127.0.0.1', 47231); $ready = $true; break } catch { Start-Sleep -Milliseconds 500 }
           }
-          if (-not $ready) { Get-Content "$env:LOCALAPPDATA/Syncta/logs/*" -ErrorAction SilentlyContinue; throw 'server did not start' }
-          python -X utf8 tests/e2e.py target/release/syncta.exe
+          if (-not $ready) { Get-Content "$env:LOCALAPPDATA/SyncTa/logs/*" -ErrorAction SilentlyContinue; throw 'server did not start' }
+          python -X utf8 tests/e2e.py target/release/SyncTa.exe
           $code = $LASTEXITCODE
           Stop-Process -Id $server.Id -Force
-          if ($code -ne 0) { Get-Content "$env:LOCALAPPDATA/Syncta/logs/*" -ErrorAction SilentlyContinue }
+          if ($code -ne 0) { Get-Content "$env:LOCALAPPDATA/SyncTa/logs/*" -ErrorAction SilentlyContinue }
           exit $code
       - uses: actions/upload-artifact@v7
         with:
-          name: syncta-windows-x64
-          path: target/release/syncta.exe
+          name: SyncTa-windows-x64
+          path: target/release/SyncTa.exe
           retention-days: 14

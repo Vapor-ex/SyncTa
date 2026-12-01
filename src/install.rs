@@ -1,10 +1,10 @@
 //! Per-user Windows integration (no admin rights needed), each part switchable from the tray:
-//! - start Syncta when you sign in
-//! - "Send to iPhone / Mac" in the right-click menu for files
-//! - a "Syncta" shortcut at the top level of the Start menu
+//! - start SyncTa when you sign in
+//! - "CopyTa to iPhone / Mac" in the right-click menu for files
+//! - a "SyncTa" shortcut at the top level of the Start menu
 //!
-//! Syncta is portable: the exe can live in any folder. These entries point at wherever it is now;
-//! `remove_all` (tray: "Remove from this PC") deletes them so the folder can simply be deleted.
+//! SyncTa is portable: the exe can live in any folder. These entries point at wherever it is now;
+//! `remove_all` (tray: "Remove from Windows") deletes them so the folder can simply be deleted.
 
 use anyhow::Result;
 
@@ -16,7 +16,7 @@ mod imp {
     use winreg::RegKey;
 
     const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-    const MENU_KEY: &str = r"Software\Classes\*\shell\Syncta";
+    const MENU_KEY: &str = r"Software\Classes\*\shell\SyncTa";
 
     fn exe() -> Result<String> {
         Ok(std::env::current_exe()?.to_string_lossy().into_owned())
@@ -29,16 +29,16 @@ mod imp {
     pub fn sign_in_enabled() -> bool {
         hkcu()
             .open_subkey_with_flags(RUN_KEY, KEY_READ)
-            .and_then(|k| k.get_value::<String, _>("Syncta"))
+            .and_then(|k| k.get_value::<String, _>("SyncTa"))
             .is_ok()
     }
 
     pub fn set_sign_in(on: bool) -> Result<()> {
         let (run, _) = hkcu().create_subkey(RUN_KEY)?;
         if on {
-            run.set_value("Syncta", &format!("\"{}\" run", exe()?))?;
+            run.set_value("SyncTa", &format!("\"{}\" run", exe()?))?;
         } else {
-            let _ = run.delete_value("Syncta");
+            let _ = run.delete_value("SyncTa");
         }
         Ok(())
     }
@@ -51,7 +51,7 @@ mod imp {
         if on {
             let exe = exe()?;
             let (menu, _) = hkcu().create_subkey(MENU_KEY)?;
-            menu.set_value("MUIVerb", &"Send to iPhone / Mac")?;
+            menu.set_value("MUIVerb", &"CopyTa to iPhone / Mac")?;
             menu.set_value("Icon", &format!("{exe},0"))?;
             menu.set_value("MultiSelectModel", &"Player")?;
             let (cmd, _) = menu.create_subkey("command")?;
@@ -65,7 +65,7 @@ mod imp {
     fn start_menu_link() -> PathBuf {
         dirs::data_dir()
             .unwrap_or_default()
-            .join(r"Microsoft\Windows\Start Menu\Programs\Syncta.lnk")
+            .join(r"Microsoft\Windows\Start Menu\Programs\SyncTa.lnk")
     }
 
     pub fn start_menu_enabled() -> bool {
@@ -82,6 +82,9 @@ mod imp {
             sl.set_name(Some(
                 "Share files and clipboard with iPhone, iPad and Mac".into(),
             ));
+            // Delete first: Windows keeps an existing file's letter case when overwriting it,
+            // so an old "Syncta.lnk" would otherwise never become "SyncTa.lnk".
+            let _ = std::fs::remove_file(&link);
             sl.create_lnk(&link)?;
         } else {
             let _ = std::fs::remove_file(&link);
@@ -114,9 +117,11 @@ pub fn install() -> Result<()> {
     let exe = std::env::current_exe()?;
     println!("Installed for this user ({}):", exe.display());
     println!("  - starts at sign-in");
-    println!("  - right-click a file → \"Send to iPhone / Mac\" (Windows 11: Shift + right-click)");
-    println!("  - \"Syncta\" in the Start menu");
-    println!("Double-click syncta.exe (or the Start menu entry) to pair your iPhone, iPad or Mac.");
+    println!(
+        "  - right-click a file → \"CopyTa to iPhone / Mac\" (Windows 11: Shift + right-click)"
+    );
+    println!("  - \"SyncTa\" in the Start menu");
+    println!("Double-click SyncTa.exe (or the Start menu entry) to pair your iPhone, iPad or Mac.");
     Ok(())
 }
 

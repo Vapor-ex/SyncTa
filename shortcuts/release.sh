@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sign the shortcuts and attach them to a GitHub release, so users can install them with one tap.
 # Run on a Mac signed in to iCloud, with the GitHub CLI (gh) logged in:
-#   ./shortcuts/release.sh v0.1.0
+#   ./shortcuts/release.sh v0.2.0
 # GitHub Actions can't do this step: signing requires an Apple ID on a Mac.
 set -euo pipefail
 cd "$(dirname "$0")/.."

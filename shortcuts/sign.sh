@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sign Syncta's generated shortcuts so iPhone, iPad and Mac can import them.
+# Sign SyncTa's generated shortcuts so iPhone, iPad and Mac can import them.
 # Run on a Mac signed in to iCloud:   ./shortcuts/sign.sh
 # Output: shortcuts/signed/*.shortcut  (AirDrop them to your iPhone/iPad, or double-click on the Mac)
 set -euo pipefail

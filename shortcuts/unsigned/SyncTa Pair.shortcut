@@ -12,7 +12,7 @@
 				<key>CustomOutputName</key>
 				<string>QR Code</string>
 				<key>UUID</key>
-				<string>8BA79482-A741-44C9-BB6E-8ACFD2FCC4D7</string>
+				<string>5DCD3C78-76D3-4F10-9E03-7EB0E56E5D1A</string>
 			</dict>
 		</dict>
 		<dict>
@@ -23,7 +23,7 @@
 				<key>CustomOutputName</key>
 				<string>QR Text</string>
 				<key>UUID</key>
-				<string>C339FFCB-AD69-45C1-B546-06146C619830</string>
+				<string>D8DFF4D5-4462-4028-A042-DCDF25ECB267</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -35,7 +35,7 @@
 								<key>OutputName</key>
 								<string>QR Code</string>
 								<key>OutputUUID</key>
-								<string>8BA79482-A741-44C9-BB6E-8ACFD2FCC4D7</string>
+								<string>5DCD3C78-76D3-4F10-9E03-7EB0E56E5D1A</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -56,7 +56,7 @@
 				<key>CustomOutputName</key>
 				<string>Pairing Data</string>
 				<key>UUID</key>
-				<string>A3EBC480-E563-4392-9578-8CA78E591570</string>
+				<string>20C11584-1A98-447C-A07E-C9E6CCDB84CC</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -64,7 +64,7 @@
 						<key>OutputName</key>
 						<string>QR Text</string>
 						<key>OutputUUID</key>
-						<string>C339FFCB-AD69-45C1-B546-06146C619830</string>
+						<string>D8DFF4D5-4462-4028-A042-DCDF25ECB267</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -79,9 +79,9 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>CustomOutputName</key>
-				<string>Syncta Marker</string>
+				<string>SyncTa Marker</string>
 				<key>UUID</key>
-				<string>21731AD1-0466-4E7C-AC94-1EABC9762885</string>
+				<string>72E67277-A7BF-43CE-AAF1-0C24A7546B2E</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -103,7 +103,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>A3EBC480-E563-4392-9578-8CA78E591570</string>
+						<string>20C11584-1A98-447C-A07E-C9E6CCDB84CC</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -118,7 +118,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>B152EE1D-4F14-40D4-A4B7-A35FC73EA53C</string>
+				<string>25B51D37-3533-4E66-9AB2-C98A8453F741</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -132,9 +132,9 @@
 						<key>Value</key>
 						<dict>
 							<key>OutputName</key>
-							<string>Syncta Marker</string>
+							<string>SyncTa Marker</string>
 							<key>OutputUUID</key>
-							<string>21731AD1-0466-4E7C-AC94-1EABC9762885</string>
+							<string>72E67277-A7BF-43CE-AAF1-0C24A7546B2E</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -152,7 +152,7 @@
 				<key>CustomOutputName</key>
 				<string>Config File</string>
 				<key>UUID</key>
-				<string>FBA21E6B-74FA-4AE3-B874-1CA52D0310BD</string>
+				<string>426DA59D-0880-46A7-A522-D188EE5DCADF</string>
 				<key>WFDontIncludeFileExtension</key>
 				<true/>
 				<key>WFInput</key>
@@ -162,7 +162,7 @@
 						<key>OutputName</key>
 						<string>QR Text</string>
 						<key>OutputUUID</key>
-						<string>C339FFCB-AD69-45C1-B546-06146C619830</string>
+						<string>D8DFF4D5-4462-4028-A042-DCDF25ECB267</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -197,7 +197,7 @@
 						<key>attachmentsByRange</key>
 						<dict/>
 						<key>string</key>
-						<string>Syncta/config.json</string>
+						<string>SyncTa/config.json</string>
 					</dict>
 					<key>WFSerializationType</key>
 					<string>WFTextTokenString</string>
@@ -209,7 +209,7 @@
 						<key>OutputName</key>
 						<string>Config File</string>
 						<key>OutputUUID</key>
-						<string>FBA21E6B-74FA-4AE3-B874-1CA52D0310BD</string>
+						<string>426DA59D-0880-46A7-A522-D188EE5DCADF</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -226,9 +226,9 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>CustomOutputName</key>
-				<string>PC Host</string>
+				<string>Windows Host</string>
 				<key>UUID</key>
-				<string>26DB7B82-B512-4BBA-9648-5B68B8B35F54</string>
+				<string>D2F601A4-D684-463B-AC3B-5CF5B21DAD69</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -250,7 +250,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>A3EBC480-E563-4392-9578-8CA78E591570</string>
+						<string>20C11584-1A98-447C-A07E-C9E6CCDB84CC</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -267,7 +267,7 @@
 				<key>CustomOutputName</key>
 				<string>Setup Port</string>
 				<key>UUID</key>
-				<string>3207D867-A791-49D5-9F3D-3972F4D1056E</string>
+				<string>F9A7FF9C-15FF-4844-8BFB-D33A5BDC1760</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -289,7 +289,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>A3EBC480-E563-4392-9578-8CA78E591570</string>
+						<string>20C11584-1A98-447C-A07E-C9E6CCDB84CC</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -304,9 +304,9 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>CustomOutputName</key>
-				<string>PC Name</string>
+				<string>Windows Name</string>
 				<key>UUID</key>
-				<string>8F92B070-D350-4DD6-95D5-42D4960C638C</string>
+				<string>BB6AD599-99D1-4108-9EFC-6573448E1E9E</string>
 				<key>WFDictionaryKey</key>
 				<dict>
 					<key>Value</key>
@@ -328,7 +328,7 @@
 						<key>OutputName</key>
 						<string>Pairing Data</string>
 						<key>OutputUUID</key>
-						<string>A3EBC480-E563-4392-9578-8CA78E591570</string>
+						<string>20C11584-1A98-447C-A07E-C9E6CCDB84CC</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -345,7 +345,7 @@
 				<key>CustomOutputName</key>
 				<string>Certificate URL</string>
 				<key>UUID</key>
-				<string>8D7505E8-AC39-46FC-B66A-E403D1AFF6C2</string>
+				<string>D3455462-AEC5-4274-B2C9-C5BC399098BA</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -355,9 +355,9 @@
 							<key>{7, 1}</key>
 							<dict>
 								<key>OutputName</key>
-								<string>PC Host</string>
+								<string>Windows Host</string>
 								<key>OutputUUID</key>
-								<string>26DB7B82-B512-4BBA-9648-5B68B8B35F54</string>
+								<string>D2F601A4-D684-463B-AC3B-5CF5B21DAD69</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -366,7 +366,7 @@
 								<key>OutputName</key>
 								<string>Setup Port</string>
 								<key>OutputUUID</key>
-								<string>3207D867-A791-49D5-9F3D-3972F4D1056E</string>
+								<string>F9A7FF9C-15FF-4844-8BFB-D33A5BDC1760</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -393,7 +393,7 @@
 						<key>OutputName</key>
 						<string>Certificate URL</string>
 						<key>OutputUUID</key>
-						<string>8D7505E8-AC39-46FC-B66A-E403D1AFF6C2</string>
+						<string>D3455462-AEC5-4274-B2C9-C5BC399098BA</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -417,8 +417,8 @@
 						<dict/>
 						<key>string</key>
 						<string>Now trust the certificate that just downloaded:
-1. Settings → General → VPN &amp; Device Management → Syncta Local CA → Install
-2. Settings → General → About → Certificate Trust Settings → turn on Syncta Local CA
+1. Settings → General → VPN &amp; Device Management → SyncTa Local CA → Install
+2. Settings → General → About → Certificate Trust Settings → turn on SyncTa Local CA
 
 On a Mac: open the downloaded file and set it to Always Trust in Keychain Access.</string>
 					</dict>
@@ -434,9 +434,9 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 							<key>{12, 1}</key>
 							<dict>
 								<key>OutputName</key>
-								<string>PC Name</string>
+								<string>Windows Name</string>
 								<key>OutputUUID</key>
-								<string>8F92B070-D350-4DD6-95D5-42D4960C638C</string>
+								<string>BB6AD599-99D1-4108-9EFC-6573448E1E9E</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -455,7 +455,7 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>B152EE1D-4F14-40D4-A4B7-A35FC73EA53C</string>
+				<string>25B51D37-3533-4E66-9AB2-C98A8453F741</string>
 				<key>WFControlFlowMode</key>
 				<integer>1</integer>
 			</dict>
@@ -474,7 +474,7 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 						<key>attachmentsByRange</key>
 						<dict/>
 						<key>string</key>
-						<string>Run `syncta pair` on your PC and scan the QR code it shows.</string>
+						<string>Run `SyncTa pair` on Windows and scan the QR code it shows.</string>
 					</dict>
 					<key>WFSerializationType</key>
 					<string>WFTextTokenString</string>
@@ -486,7 +486,7 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 						<key>attachmentsByRange</key>
 						<dict/>
 						<key>string</key>
-						<string>Not a Syncta code</string>
+						<string>Not a SyncTa code</string>
 					</dict>
 					<key>WFSerializationType</key>
 					<string>WFTextTokenString</string>
@@ -499,9 +499,9 @@ On a Mac: open the downloaded file and set it to Always Trust in Keychain Access
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>B152EE1D-4F14-40D4-A4B7-A35FC73EA53C</string>
+				<string>25B51D37-3533-4E66-9AB2-C98A8453F741</string>
 				<key>UUID</key>
-				<string>0C34F107-0D1D-4185-81CC-6A6F45ADC371</string>
+				<string>CF7EAB48-4DB8-44A5-AE51-2361D5539FEC</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>

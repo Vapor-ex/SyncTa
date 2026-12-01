@@ -1,7 +1,7 @@
-"""Render Syncta's raster icons from the logo geometry (same shapes as assets/*.svg).
+"""Render SyncTa's raster icons from the logo geometry (same shapes as assets/*.svg).
 
 Outputs (in assets/):
-  syncta.ico            multi-size Windows icon (16-256 px), embedded into syncta.exe by build.rs
+  syncta.ico            multi-size Windows icon (16-256 px), embedded into SyncTa.exe by build.rs
   syncta-256.png        app tile, 256 px
   social-preview.png    1280x640 GitHub social preview (set it in repo Settings -> Social preview)
 
@@ -58,7 +58,7 @@ def social_preview() -> Image.Image:
     d = ImageDraw.Draw(img)
     title = font(["segoeuib.ttf", "Inter-Bold.ttf", "DejaVuSans-Bold.ttf"], 132)
     body = font(["segoeui.ttf", "Inter-Regular.ttf", "DejaVuSans.ttf"], 38)
-    d.text((540, 196), "Syncta", font=title, fill="#F1F5F9")
+    d.text((540, 196), "SyncTa", font=title, fill="#F1F5F9")
     d.text((546, 370), "Files and clipboard between Windows", font=body, fill="#94A3B8")
     d.text((546, 420), "and iPhone, iPad & Mac. No app needed.", font=body, fill="#94A3B8")
     return img

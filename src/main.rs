@@ -19,7 +19,7 @@ use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
 #[command(
-    name = "syncta",
+    name = "SyncTa",
     version,
     about = "Share files and clipboard between Windows and iPhone, iPad and Mac on your local network.\n\
              Run without a command (or double-click) to start the tray app."
@@ -41,9 +41,9 @@ enum Command {
         #[arg(required = true)]
         paths: Vec<PathBuf>,
     },
-    /// Show the pairing window (starts Syncta if it is not running).
+    /// Show the pairing window (starts SyncTa if it is not running).
     Pair,
-    /// Start at sign-in, add "Send to iPhone / Mac" to the right-click menu and a Start menu shortcut.
+    /// Start at sign-in, add "CopyTa to iPhone / Mac" to the right-click menu and a Start menu shortcut.
     Install,
     /// Undo `install`.
     Uninstall,
@@ -67,7 +67,7 @@ fn main() -> Result<()> {
 
 /// The portable app. On the first interactive launch it creates the Start menu shortcut, the
 /// sign-in entry and the right-click item (each can be turned off in the tray), then shows the
-/// pairing window. If Syncta is already running, the running instance shows the pairing window.
+/// pairing window. If SyncTa is already running, the running instance shows the pairing window.
 #[cfg(windows)]
 fn app(show_pair: bool) -> Result<()> {
     if !config::current().setup_done && show_pair {

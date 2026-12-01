@@ -22,7 +22,7 @@ pub struct Config {
     pub token: String,
     /// Where files received from Apple devices are saved.
     pub receive_dir: PathBuf,
-    /// Let paired devices read and set the PC clipboard (CopyTa / GetTa).
+    /// Let paired devices read and set the Windows clipboard (CopyTa / GetTa).
     #[serde(default = "yes")]
     pub share_clipboard: bool,
     /// Show a notification when a file or clipboard arrives.
@@ -43,7 +43,7 @@ static CURRENT: std::sync::OnceLock<std::sync::RwLock<Config>> = std::sync::Once
 pub fn current() -> Config {
     CURRENT
         .get_or_init(|| {
-            std::sync::RwLock::new(Config::load_or_create().expect("loading Syncta config"))
+            std::sync::RwLock::new(Config::load_or_create().expect("loading SyncTa config"))
         })
         .read()
         .unwrap()
@@ -95,18 +95,18 @@ pub fn new_token() -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
 }
 
-/// Roaming settings: %APPDATA%\Syncta
+/// Roaming settings: %APPDATA%\SyncTa
 pub fn config_dir() -> PathBuf {
-    dirs::config_dir().unwrap_or_default().join("Syncta")
+    dirs::config_dir().unwrap_or_default().join("SyncTa")
 }
 
 pub fn config_path() -> PathBuf {
     config_dir().join("config.json")
 }
 
-/// Machine-local data: %LOCALAPPDATA%\Syncta
+/// Machine-local data: %LOCALAPPDATA%\SyncTa
 pub fn data_dir() -> PathBuf {
-    dirs::data_local_dir().unwrap_or_default().join("Syncta")
+    dirs::data_local_dir().unwrap_or_default().join("SyncTa")
 }
 
 /// Files waiting to be fetched by Apple devices.
@@ -161,7 +161,7 @@ pub fn local_ipv4s() -> Vec<Ipv4Addr> {
 
 pub fn print_status() -> Result<()> {
     let cfg = Config::load_or_create()?;
-    println!("Syncta {}", env!("CARGO_PKG_VERSION"));
+    println!("SyncTa {}", env!("CARGO_PKG_VERSION"));
     println!("  config:      {}", config_path().display());
     println!("  device name: {}", cfg.device_name);
     println!("  address:     https://{}:{}", mdns_name(), cfg.https_port);

@@ -52,8 +52,8 @@ const WM_TRAY: u32 = WM_APP + 1;
 const WM_EVENTS: u32 = WM_APP + 2;
 const WM_SHOW_PAIR: u32 = WM_APP + 3;
 
-const TRAY_CLASS: &str = "Syncta.Tray";
-const PAIR_CLASS: &str = "Syncta.Pair";
+const TRAY_CLASS: &str = "SyncTa.Tray";
+const PAIR_CLASS: &str = "SyncTa.Pair";
 
 const ID_PAIR: usize = 1;
 const ID_OPEN: usize = 2;
@@ -100,17 +100,17 @@ fn message_box(text: &str, flags: u32) -> i32 {
         MessageBoxW(
             hwnd_of(&TRAY_HWND),
             wide(text).as_ptr(),
-            wide("Syncta").as_ptr(),
+            wide("SyncTa").as_ptr(),
             flags,
         )
     }
 }
 
-/// Run the tray app. If Syncta is already running, ask that instance to show the pairing window.
+/// Run the tray app. If SyncTa is already running, ask that instance to show the pairing window.
 pub fn run(show_pair: bool) -> Result<()> {
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        let _mutex = CreateMutexW(null(), 0, wide("Local\\Syncta.App").as_ptr());
+        let _mutex = CreateMutexW(null(), 0, wide("Local\\SyncTa.App").as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             let other = FindWindowW(wide(TRAY_CLASS).as_ptr(), null());
             if !other.is_null() {
@@ -138,7 +138,7 @@ pub fn run(show_pair: bool) -> Result<()> {
         let hwnd = CreateWindowExW(
             0,
             tray_class.as_ptr(),
-            wide("Syncta").as_ptr(),
+            wide("SyncTa").as_ptr(),
             WS_OVERLAPPED,
             0,
             0,
@@ -172,7 +172,7 @@ pub fn run(show_pair: bool) -> Result<()> {
     Ok(())
 }
 
-/// The app icon embedded in syncta.exe (small for the tray, large for notifications).
+/// The app icon embedded in SyncTa.exe (small for the tray, large for notifications).
 unsafe fn load_icons() -> HICON {
     let exe = wide(
         &std::env::current_exe()
@@ -201,7 +201,7 @@ unsafe fn add_icon(hwnd: HWND) {
     nid.hIcon = hwnd_of(&SMALL_ICON) as HICON;
     copy_into(
         &mut nid.szTip,
-        "Syncta: ready for your iPhone, iPad and Mac",
+        "SyncTa: ready for your iPhone, iPad and Mac",
     );
     Shell_NotifyIconW(NIM_ADD, &nid);
     nid.Anonymous.uVersion = NOTIFYICON_VERSION_4;
@@ -315,7 +315,7 @@ unsafe fn show_menu(hwnd: HWND) {
         AppendMenuW(menu, flags, id, wide(text).as_ptr());
     };
     let header = format!(
-        "Syncta {} · {}",
+        "SyncTa {} · {}",
         env!("CARGO_PKG_VERSION"),
         config::mdns_name()
     );
@@ -323,7 +323,7 @@ unsafe fn show_menu(hwnd: HWND) {
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     add(ID_PAIR, "Pair a device…", None);
     add(ID_OPEN, "Open received files", None);
-    add(ID_COPY_ADDRESS, "Copy PC address", None);
+    add(ID_COPY_ADDRESS, "Copy address", None);
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     add(
         ID_SIGN_IN,
@@ -342,7 +342,7 @@ unsafe fn show_menu(hwnd: HWND) {
     );
     add(
         ID_CONTEXT_MENU,
-        "Right-click \"Send to iPhone / Mac\"",
+        "Right-click \"CopyTa to iPhone / Mac\"",
         Some(install::context_menu_enabled()),
     );
     add(
@@ -351,8 +351,8 @@ unsafe fn show_menu(hwnd: HWND) {
         Some(install::start_menu_enabled()),
     );
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
-    add(ID_REMOVE, "Remove from this PC…", None);
-    add(ID_QUIT, "Quit Syncta", None);
+    add(ID_REMOVE, "Remove from Windows…", None);
+    add(ID_QUIT, "Quit SyncTa", None);
 
     let mut pt = POINT { x: 0, y: 0 };
     GetCursorPos(&mut pt);
@@ -395,9 +395,9 @@ fn run_command(hwnd: HWND, cmd: usize) -> Result<()> {
         ID_CONTEXT_MENU => install::set_context_menu(!install::context_menu_enabled())?,
         ID_START_MENU => install::set_start_menu(!install::start_menu_enabled())?,
         ID_REMOVE => {
-            let question = "Remove Syncta from this PC?\n\nThis removes the sign-in entry, the right-click \
+            let question = "Remove SyncTa from this computer?\n\nThis removes the sign-in entry, the right-click \
                             item and the Start menu shortcut, then quits. Afterwards you can delete the \
-                            Syncta folder.";
+                            SyncTa folder.";
             if message_box(question, MB_YESNO | MB_ICONQUESTION) == IDYES {
                 install::remove_all()?;
                 let exe_dir = std::env::current_exe()?
@@ -492,7 +492,7 @@ fn show_pair_window() {
         let hwnd = CreateWindowExW(
             0,
             wide(PAIR_CLASS).as_ptr(),
-            wide("Pair a device - Syncta").as_ptr(),
+            wide("Pair a device - SyncTa").as_ptr(),
             style,
             x,
             y,
@@ -608,7 +608,7 @@ unsafe fn paint_pair(hwnd: HWND) {
         draw_text(
             hdc,
             "1. On your iPhone or iPad, run the SyncTa Pair shortcut and scan this code.\n\
-             2. When asked, install and trust the Syncta certificate.\n\
+             2. When asked, install and trust the SyncTa certificate.\n\
              Your other Apple devices are paired through iCloud.",
             &mut r,
         );
@@ -624,7 +624,7 @@ unsafe fn paint_pair(hwnd: HWND) {
         draw_text(
             hdc,
             &format!(
-                "Address: {}   Certificate: {fp}…\nThis code is the key to this PC's clipboard and files. Keep it private.",
+                "Address: {}   Certificate: {fp}…\nThis code is the key to this computer's clipboard and files. Keep it private.",
                 info.address
             ),
             &mut r,
