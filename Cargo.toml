@@ -12,7 +12,7 @@ categories = ["command-line-utilities", "network-programming"]
 [dependencies]
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
-axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
+axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
 base64 = "0.23"
 clap = { version = "4", features = ["derive"] }
 dirs = "5"
