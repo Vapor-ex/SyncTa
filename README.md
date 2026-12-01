@@ -184,7 +184,7 @@ More in [docs/shortcuts.md](docs/shortcuts.md#troubleshooting).
 - **Encrypted.** Every transfer uses HTTPS with a certificate created on your computer. That certificate is restricted to local network names, so trusting it can't be used to impersonate real websites.
 - **Your QR code is a key.** It contains a secret token: only devices that scanned it can talk to your computer. Don't share screenshots of it.
 
-Technical details, the API, commands and build instructions: **[docs/technical.md](docs/technical.md)**.
+How releases are built and signed: **[code signing policy](CODE_SIGNING_POLICY.md)**. Technical details, the API, commands and build instructions: **[docs/technical.md](docs/technical.md)**.
 
 ## Roadmap
 
