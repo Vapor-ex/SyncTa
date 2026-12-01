@@ -77,3 +77,4 @@ Requires Rust (stable) and the MSVC build tools (the Windows SDK's resource comp
 - **Icons:** the logo lives in `assets/` as SVG. After changing it, regenerate the icon, PNGs, social preview and package logos with `python tools/make-icons.py` (needs Pillow).
 - **Shortcuts:** `python tools/make-shortcuts.py` generates the unsigned shortcuts; `shortcuts/release.sh` signs them on a Mac and commits them, and every release attaches the signed files. See [shortcuts.md](shortcuts.md).
 - **End-to-end test:** `python tests/e2e.py` (starts `SyncTa.exe serve` and exercises the API over strict TLS).
+- **Install page:** `docs/index.html` is served by GitHub Pages at https://vapor-ex.github.io/SyncTa/ (the pairing window's left QR code). Put iCloud links for the shortcuts there when you have them.

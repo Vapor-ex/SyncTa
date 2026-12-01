@@ -42,9 +42,9 @@ use crate::theme::{self, Canvas};
 use crate::tray::{message_box, shell_open, wide};
 
 const CLASS: &str = "SyncTa.Pair";
-/// Opened by the "Get the shortcuts" QR code (scanned with the Camera app) or by clicking it. It is a
-/// README section, so the install links (e.g. iCloud links) can change without a new SyncTa build.
-const SHORTCUTS_URL: &str = "https://github.com/Vapor-ex/SyncTa#get-the-shortcuts";
+/// Opened by the "Get the shortcuts" QR code (scanned with the Camera app) or by clicking it: a small
+/// page served by GitHub Pages from docs/index.html, so its links can change without a new build.
+const SHORTCUTS_URL: &str = "https://vapor-ex.github.io/SyncTa/";
 
 /// Client size at 100 % scaling.
 const W: i32 = 560;
