@@ -28,7 +28,21 @@ pub fn router(state: Arc<SetupState>) -> Router {
         .route("/", get(index))
         .route("/ca.cer", get(ca_cert))
         .route("/pair", get(pair_page))
+        .route("/favicon.svg", get(favicon))
         .with_state(state)
+}
+
+const LOGO_SVG: &str = include_str!("../assets/syncta-tile.svg");
+
+async fn favicon() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "image/svg+xml"),
+            (header::CACHE_CONTROL, "max-age=86400"),
+        ],
+        LOGO_SVG,
+    )
+        .into_response()
 }
 
 /// JSON encoded in the pairing QR code; the "Syncta Pair" Shortcut saves it as its config.
@@ -118,6 +132,7 @@ fn page(title: &str, body: &str) -> String {
     format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 :root{{--bg:#f6f7f9;--fg:#1b1d21;--muted:#5d6470;--card:#fff;--accent:#2f6fed}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#16181c;--fg:#e8eaee;--muted:#9aa1ad;--card:#1f2228;--accent:#6b9bff}}}}
