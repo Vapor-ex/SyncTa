@@ -13,14 +13,17 @@ Shortcut icons use Apple's built-in glyphs in dark grey (Shortcuts doesn't allow
 
 ## Install the ready-made shortcuts (recommended)
 
-The repository generates all four shortcuts (`tools/make-shortcuts.py` → `shortcuts/unsigned/`). Apple only imports signed shortcuts, so sign them once on a Mac:
+1. On your iPhone, iPad or Mac, open the [latest release](https://github.com/Vapor-ex/syncta/releases/latest) and download **SyncTa Pair**, **DropTa**, **CopyTa** and **GetTa** (`.shortcut` files). Tap each one to add it.
+2. On the PC run `syncta pair`, then run **SyncTa Pair** on the iPhone and scan the QR code.
 
-1. On the Mac, get the repository (`git clone https://github.com/Vapor-ex/syncta` or *Code → Download ZIP*).
-2. In Terminal: `cd syncta && ./shortcuts/sign.sh` (needs the Mac to be signed in to iCloud).
-3. Double-click each file in `shortcuts/signed/` to add it on the Mac, and AirDrop them to your iPhone/iPad to add them there.
-4. On the PC run `syncta pair`, then run **SyncTa Pair** on the iPhone and scan the QR code.
+The shortcuts sync to your other Apple devices through iCloud, and so does the pairing.
 
-Releases will include pre-signed shortcuts, so this step will go away.
+### Signing them yourself (maintainers, or to use your own build)
+
+Apple only imports signed shortcuts, and signing needs a Mac signed in to iCloud, so GitHub Actions can't do it. The repository generates the shortcuts (`tools/make-shortcuts.py` → `shortcuts/unsigned/`):
+
+- `./shortcuts/sign.sh`: sign them into `shortcuts/signed/`, then double-click to add on the Mac or AirDrop them to an iPhone/iPad.
+- `./shortcuts/release.sh v0.1.0`: sign the shortcuts of a release and attach them to it (needs the GitHub CLI, `gh`).
 
 ### First run: iOS asks before sending anything
 
