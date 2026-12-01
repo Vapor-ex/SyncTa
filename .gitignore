@@ -3,3 +3,8 @@
 *.cer
 *.key
 .env
+
+# Local build output
+shortcuts/signed/
+__pycache__/
+.DS_Store
