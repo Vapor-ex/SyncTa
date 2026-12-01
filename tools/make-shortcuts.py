@@ -106,6 +106,21 @@ class Shortcut:
         })
         return group
 
+    def if_contains(self, ref: dict, needle: str) -> str:
+        group = new_uuid()
+        self.add("conditional", {
+            "GroupingIdentifier": group, "WFControlFlowMode": 0, "WFCondition": 99,  # 99 = "contains"
+            "WFConditionalActionString": needle,
+            "WFInput": {"Type": "Variable", "Variable": token(ref)},
+        })
+        return group
+
+    def value(self, source: dict, key: str, output: str) -> Out:
+        """Explicit Get Dictionary Value action (more robust than key aggrandizements on variables)."""
+        return self.add("getvalueforkey", {
+            "WFInput": token(source), "WFDictionaryKey": text(key), "WFGetDictionaryValueType": "Value",
+        }, output)
+
     def otherwise(self, group: str):
         self.add("conditional", {"GroupingIdentifier": group, "WFControlFlowMode": 1})
 
@@ -127,11 +142,15 @@ class Shortcut:
             "WFGetFilePath": text(CONFIG_PATH), "WFFileErrorIfNotFound": True, "WFShowFilePicker": False,
         }, "Syncta Config File")
         cfg = self.add("detect.dictionary", {"WFInput": token(f.ref())}, "Syncta Config")
+        host = self.value(cfg.ref(), "host", "PC Host")
+        port = self.value(cfg.ref(), "port", "PC Port")
+        tok = self.value(cfg.ref(), "token", "PC Token")
+        name = self.value(cfg.ref(), "name", "PC Name")
         base = self.add("gettext", {
-            "WFTextActionText": text("https://", cfg.ref("host"), ":", cfg.ref("port"), "/api/v1"),
+            "WFTextActionText": text("https://", host.ref(), ":", port.ref(), "/api/v1"),
         }, "Syncta API")
-        auth = self.add("gettext", {"WFTextActionText": text("Bearer ", cfg.ref("token"))}, "Syncta Auth")
-        return cfg, base, auth
+        auth = self.add("gettext", {"WFTextActionText": text("Bearer ", tok.ref())}, "Syncta Auth")
+        return name, base, auth
 
     def request(self, base: Out, auth: Out, path: tuple, method: str = "GET", body: dict | None = None,
                 output: str = "Contents of URL") -> Out:
@@ -166,16 +185,20 @@ class Shortcut:
 def syncta_pair() -> tuple[Shortcut, dict]:
     sc = Shortcut("Syncta Pair")
     code = sc.add("scanbarcode", {}, "QR Code")
-    data = sc.add("detect.dictionary", {"WFInput": token(code.ref())}, "Pairing Data")
-    g = sc.if_has_value(data.ref("syncta"))
+    # Plain text check: no JSON parsing needed to recognise a Syncta pairing code.
+    g = sc.if_contains(code.ref(), '"syncta"')
     sc.add("documentpicker.save", {
         "WFInput": token(code.ref()), "WFFileDestinationPath": text(CONFIG_PATH),
         "WFSaveFileOverwrite": True, "WFAskWhereToSave": False,
     })
-    url = sc.add("gettext", {"WFTextActionText": text("http://", data.ref("host"), ":", data.ref("setup"), "/ca.cer")}, "Certificate URL")
+    data = sc.add("detect.dictionary", {"WFInput": token(code.ref())}, "Pairing Data")
+    host = sc.value(data.ref(), "host", "PC Host")
+    setup = sc.value(data.ref(), "setup", "Setup Port")
+    name = sc.value(data.ref(), "name", "PC Name")
+    url = sc.add("gettext", {"WFTextActionText": text("http://", host.ref(), ":", setup.ref(), "/ca.cer")}, "Certificate URL")
     sc.add("openurl", {"WFInput": token(url.ref()), "Show-WFInput": True})
     sc.add("alert", {
-        "WFAlertActionTitle": text("Paired with ", data.ref("name")),
+        "WFAlertActionTitle": text("Paired with ", name.ref()),
         "WFAlertActionMessage": text(
             "Now trust the certificate that just downloaded:\n"
             "1. Settings → General → VPN & Device Management → Syncta Local CA → Install\n"
@@ -196,14 +219,14 @@ def syncta_pair() -> tuple[Shortcut, dict]:
 
 def send_to_pc() -> tuple[Shortcut, dict]:
     sc = Shortcut("Send to PC")
-    cfg, base, auth = sc.connection()
+    pc_name, base, auth = sc.connection()
     loop = sc.repeat_each(SHORTCUT_INPUT)
     sc.request(base, auth, ("/files",), "POST", {
         "WFHTTPBodyType": "Form",
         "WFFormValues": fields([("file", 5, file_value(variable("Repeat Item")))]),
     })
     sc.end_repeat(loop)
-    sc.notify("Sent to ", cfg.ref("name"))
+    sc.notify("Sent to ", pc_name.ref())
     inputs = ["WFGenericFileContentItem", "WFImageContentItem", "WFPDFContentItem", "WFAVAssetContentItem",
               "WFStringContentItem", "WFURLContentItem", "WFRichTextContentItem"]
     return sc, sc.plist(["ActionExtension", "WFWorkflowTypeShowInSearch"], inputs, uses_input=True)
@@ -211,37 +234,38 @@ def send_to_pc() -> tuple[Shortcut, dict]:
 
 def send_clipboard() -> tuple[Shortcut, dict]:
     sc = Shortcut("Send Clipboard to PC")
-    cfg, base, auth = sc.connection()
+    pc_name, base, auth = sc.connection()
     clip = sc.add("getclipboard", {}, "Clipboard")
     g = sc.if_has_value(clip.ref())
     sc.request(base, auth, ("/clipboard",), "POST", {
         "WFHTTPBodyType": "JSON",
         "WFJSONValues": fields([("text", 0, text(clip.ref()))]),
     })
-    sc.notify("Clipboard sent to ", cfg.ref("name"))
+    sc.notify("Clipboard sent to ", pc_name.ref())
     sc.end_if(g)
     return sc, sc.plist(["WFWorkflowTypeShowInSearch"])
 
 
 def get_from_pc() -> tuple[Shortcut, dict]:
     sc = Shortcut("Get from PC")
-    cfg, base, auth = sc.connection()
+    pc_name, base, auth = sc.connection()
     clip = sc.request(base, auth, ("/clipboard",), output="PC Clipboard")
     g = sc.if_has_value(clip.ref())
     sc.add("setclipboard", {"WFInput": token(clip.ref())})
     sc.end_if(g)
     queue = sc.request(base, auth, ("/queue",), output="Queue")
     loop = sc.repeat_each(queue.ref())
-    name = sc.add("urlencode", {"WFInput": text(variable("Repeat Item", "name")), "WFEncodeMode": "Encode"}, "Encoded Name")
-    item = sc.request(base, auth, ("/queue/", name.ref()), output="Queued File")
+    file_name = sc.value(variable("Repeat Item"), "name", "File Name")
+    encoded = sc.add("urlencode", {"WFInput": text(file_name.ref()), "WFEncodeMode": "Encode"}, "Encoded Name")
+    item = sc.request(base, auth, ("/queue/", encoded.ref()), output="Queued File")
     sc.add("documentpicker.save", {
         "WFInput": token(item.ref()),
-        "WFFileDestinationPath": text("Syncta/Inbox/", variable("Repeat Item", "name")),
+        "WFFileDestinationPath": text("Syncta/Inbox/", file_name.ref()),
         "WFSaveFileOverwrite": False, "WFAskWhereToSave": False,
     })
-    sc.request(base, auth, ("/queue/", name.ref()), "DELETE", output="Deleted")
+    sc.request(base, auth, ("/queue/", encoded.ref()), "DELETE", output="Deleted")
     sc.end_repeat(loop)
-    sc.notify("Synced with ", cfg.ref("name"))
+    sc.notify("Synced with ", pc_name.ref())
     return sc, sc.plist(["WFWorkflowTypeShowInSearch"])
 
 

@@ -12,7 +12,7 @@
 				<key>CustomOutputName</key>
 				<string>Syncta Config File</string>
 				<key>UUID</key>
-				<string>D0E59994-95C5-4C31-B16F-223A46C9ECEE</string>
+				<string>F87E3CE0-60BC-4D2E-99CB-DBBFDD20D2E9</string>
 				<key>WFFileErrorIfNotFound</key>
 				<true/>
 				<key>WFGetFilePath</key>
@@ -39,7 +39,7 @@
 				<key>CustomOutputName</key>
 				<string>Syncta Config</string>
 				<key>UUID</key>
-				<string>E4F647C7-8685-4EAC-A718-C8F4B2F56B0B</string>
+				<string>9778296B-41D0-45DD-9004-7C368273834A</string>
 				<key>WFInput</key>
 				<dict>
 					<key>Value</key>
@@ -47,7 +47,163 @@
 						<key>OutputName</key>
 						<string>Syncta Config File</string>
 						<key>OutputUUID</key>
-						<string>D0E59994-95C5-4C31-B16F-223A46C9ECEE</string>
+						<string>F87E3CE0-60BC-4D2E-99CB-DBBFDD20D2E9</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getvalueforkey</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>CustomOutputName</key>
+				<string>PC Host</string>
+				<key>UUID</key>
+				<string>614645D8-16F3-40C7-B418-447212105952</string>
+				<key>WFDictionaryKey</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict/>
+						<key>string</key>
+						<string>host</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFGetDictionaryValueType</key>
+				<string>Value</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Syncta Config</string>
+						<key>OutputUUID</key>
+						<string>9778296B-41D0-45DD-9004-7C368273834A</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getvalueforkey</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>CustomOutputName</key>
+				<string>PC Port</string>
+				<key>UUID</key>
+				<string>8BB2725A-4B66-419A-9C91-CEDA90589D60</string>
+				<key>WFDictionaryKey</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict/>
+						<key>string</key>
+						<string>port</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFGetDictionaryValueType</key>
+				<string>Value</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Syncta Config</string>
+						<key>OutputUUID</key>
+						<string>9778296B-41D0-45DD-9004-7C368273834A</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getvalueforkey</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>CustomOutputName</key>
+				<string>PC Token</string>
+				<key>UUID</key>
+				<string>1AB29963-46FD-498F-B5B5-9D1CC37A419E</string>
+				<key>WFDictionaryKey</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict/>
+						<key>string</key>
+						<string>token</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFGetDictionaryValueType</key>
+				<string>Value</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Syncta Config</string>
+						<key>OutputUUID</key>
+						<string>9778296B-41D0-45DD-9004-7C368273834A</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.getvalueforkey</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>CustomOutputName</key>
+				<string>PC Name</string>
+				<key>UUID</key>
+				<string>77F487F9-39D0-4E9D-92EB-7C9A572E6A12</string>
+				<key>WFDictionaryKey</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict/>
+						<key>string</key>
+						<string>name</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+				<key>WFGetDictionaryValueType</key>
+				<string>Value</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>Syncta Config</string>
+						<key>OutputUUID</key>
+						<string>9778296B-41D0-45DD-9004-7C368273834A</string>
 						<key>Type</key>
 						<string>ActionOutput</string>
 					</dict>
@@ -64,7 +220,7 @@
 				<key>CustomOutputName</key>
 				<string>Syncta API</string>
 				<key>UUID</key>
-				<string>84D740CD-5FAD-4489-8FE6-4FDE097BD77E</string>
+				<string>7770DED2-18E2-4D80-BDEA-6F24DEBB5DF2</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -73,37 +229,19 @@
 						<dict>
 							<key>{10, 1}</key>
 							<dict>
-								<key>Aggrandizements</key>
-								<array>
-									<dict>
-										<key>DictionaryKey</key>
-										<string>port</string>
-										<key>Type</key>
-										<string>WFDictionaryValueVariableAggrandizement</string>
-									</dict>
-								</array>
 								<key>OutputName</key>
-								<string>Syncta Config</string>
+								<string>PC Port</string>
 								<key>OutputUUID</key>
-								<string>E4F647C7-8685-4EAC-A718-C8F4B2F56B0B</string>
+								<string>8BB2725A-4B66-419A-9C91-CEDA90589D60</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
 							<key>{8, 1}</key>
 							<dict>
-								<key>Aggrandizements</key>
-								<array>
-									<dict>
-										<key>DictionaryKey</key>
-										<string>host</string>
-										<key>Type</key>
-										<string>WFDictionaryValueVariableAggrandizement</string>
-									</dict>
-								</array>
 								<key>OutputName</key>
-								<string>Syncta Config</string>
+								<string>PC Host</string>
 								<key>OutputUUID</key>
-								<string>E4F647C7-8685-4EAC-A718-C8F4B2F56B0B</string>
+								<string>614645D8-16F3-40C7-B418-447212105952</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -124,7 +262,7 @@
 				<key>CustomOutputName</key>
 				<string>Syncta Auth</string>
 				<key>UUID</key>
-				<string>2955FC53-1D43-4B31-BCE4-A1B8F17A44AF</string>
+				<string>97F85D05-8D68-416B-88A0-1970ED3E2043</string>
 				<key>WFTextActionText</key>
 				<dict>
 					<key>Value</key>
@@ -133,19 +271,10 @@
 						<dict>
 							<key>{7, 1}</key>
 							<dict>
-								<key>Aggrandizements</key>
-								<array>
-									<dict>
-										<key>DictionaryKey</key>
-										<string>token</string>
-										<key>Type</key>
-										<string>WFDictionaryValueVariableAggrandizement</string>
-									</dict>
-								</array>
 								<key>OutputName</key>
-								<string>Syncta Config</string>
+								<string>PC Token</string>
 								<key>OutputUUID</key>
-								<string>E4F647C7-8685-4EAC-A718-C8F4B2F56B0B</string>
+								<string>1AB29963-46FD-498F-B5B5-9D1CC37A419E</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -166,7 +295,7 @@
 				<key>CustomOutputName</key>
 				<string>Clipboard</string>
 				<key>UUID</key>
-				<string>C1C7997F-B0EE-484B-B6FE-4498422A51D5</string>
+				<string>4A70806B-57A8-4538-BBEE-90EC7DAAB807</string>
 			</dict>
 		</dict>
 		<dict>
@@ -175,7 +304,7 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>58C6A0F3-AE87-4F8B-93C2-ED3508B4C529</string>
+				<string>C4EA5524-F700-47F8-A9D0-BC2DD8A5DE17</string>
 				<key>WFCondition</key>
 				<integer>100</integer>
 				<key>WFControlFlowMode</key>
@@ -191,7 +320,7 @@
 							<key>OutputName</key>
 							<string>Clipboard</string>
 							<key>OutputUUID</key>
-							<string>C1C7997F-B0EE-484B-B6FE-4498422A51D5</string>
+							<string>4A70806B-57A8-4538-BBEE-90EC7DAAB807</string>
 							<key>Type</key>
 							<string>ActionOutput</string>
 						</dict>
@@ -211,7 +340,7 @@
 				<key>ShowHeaders</key>
 				<true/>
 				<key>UUID</key>
-				<string>496D388A-D74F-45CB-99B4-18D235B9CB83</string>
+				<string>458BCEB4-AF70-4C0E-9BD5-7065E11DEE73</string>
 				<key>WFHTTPBodyType</key>
 				<string>JSON</string>
 				<key>WFHTTPHeaders</key>
@@ -246,7 +375,7 @@
 												<key>OutputName</key>
 												<string>Syncta Auth</string>
 												<key>OutputUUID</key>
-												<string>2955FC53-1D43-4B31-BCE4-A1B8F17A44AF</string>
+												<string>97F85D05-8D68-416B-88A0-1970ED3E2043</string>
 												<key>Type</key>
 												<string>ActionOutput</string>
 											</dict>
@@ -297,7 +426,7 @@
 												<key>OutputName</key>
 												<string>Clipboard</string>
 												<key>OutputUUID</key>
-												<string>C1C7997F-B0EE-484B-B6FE-4498422A51D5</string>
+												<string>4A70806B-57A8-4538-BBEE-90EC7DAAB807</string>
 												<key>Type</key>
 												<string>ActionOutput</string>
 											</dict>
@@ -325,7 +454,7 @@
 								<key>OutputName</key>
 								<string>Syncta API</string>
 								<key>OutputUUID</key>
-								<string>84D740CD-5FAD-4489-8FE6-4FDE097BD77E</string>
+								<string>7770DED2-18E2-4D80-BDEA-6F24DEBB5DF2</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -351,19 +480,10 @@
 						<dict>
 							<key>{18, 1}</key>
 							<dict>
-								<key>Aggrandizements</key>
-								<array>
-									<dict>
-										<key>DictionaryKey</key>
-										<string>name</string>
-										<key>Type</key>
-										<string>WFDictionaryValueVariableAggrandizement</string>
-									</dict>
-								</array>
 								<key>OutputName</key>
-								<string>Syncta Config</string>
+								<string>PC Name</string>
 								<key>OutputUUID</key>
-								<string>E4F647C7-8685-4EAC-A718-C8F4B2F56B0B</string>
+								<string>77F487F9-39D0-4E9D-92EB-7C9A572E6A12</string>
 								<key>Type</key>
 								<string>ActionOutput</string>
 							</dict>
@@ -384,9 +504,9 @@
 			<key>WFWorkflowActionParameters</key>
 			<dict>
 				<key>GroupingIdentifier</key>
-				<string>58C6A0F3-AE87-4F8B-93C2-ED3508B4C529</string>
+				<string>C4EA5524-F700-47F8-A9D0-BC2DD8A5DE17</string>
 				<key>UUID</key>
-				<string>E6433EEA-6E7B-4CB4-AEBF-E762D8DD1CBB</string>
+				<string>76CF26F7-C3EF-4488-B039-6C1AB055DA5C</string>
 				<key>WFControlFlowMode</key>
 				<integer>2</integer>
 			</dict>
