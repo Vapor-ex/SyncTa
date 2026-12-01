@@ -67,10 +67,35 @@ SyncTa now lives in the **tray** (the paper plane near the clock), starts when y
 
 ### 2. On your iPhone or iPad
 
-1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app (it opens [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/)), or use the links in [Get the shortcuts](#get-the-shortcuts). Tap each one and choose **Add Shortcut**.
-2. **Pair.** Run **SyncTa Pair** and scan the large QR code. Tap **Allow** when asked ([what to expect](#first-run-what-to-expect)).
-3. **Install the certificate.** Open **Settings → General → VPN & Device Management**, tap **SyncTa Local CA**, then **Install** (enter your passcode).
-4. **Trust it.** **Settings → General → About → Certificate Trust Settings**, turn on **SyncTa Local CA**.
+1. **Get the shortcuts.** Scan the small QR code on the left of the pairing window with the **Camera** app (it opens [vapor-ex.github.io/SyncTa](https://vapor-ex.github.io/SyncTa/)), or use the links in [Get the shortcuts](#get-the-shortcuts). Tap **Add** next to each shortcut, then **Download**; open Safari's downloads (the arrow in the address bar menu), tap the file, and choose **Add Shortcut**.
+
+<p align="center">
+  <img src="docs/images/ios-1-install-page.png" width="200" alt="The install page with an Add button for each shortcut">
+  <img src="docs/images/ios-2-add-shortcut.png" width="200" alt="The Add Shortcut screen">
+</p>
+
+2. **Pair.** Run **SyncTa Pair** and scan the large QR code. Allow it to open your computer's address, tap **OK** on *Paired with …*, and when Safari asks about a configuration profile, tap **Allow**.
+
+<p align="center">
+  <img src="docs/images/ios-3-allow-open.png" width="200" alt="Allow SyncTa Pair to open your computer's address">
+  <img src="docs/images/ios-4-paired.png" width="200" alt="Paired with your computer">
+  <img src="docs/images/ios-5-allow-profile.png" width="200" alt="Safari asks to download a configuration profile: Allow">
+</p>
+
+3. **Install the certificate.** Open **Settings → General → VPN & Device Management**, tap **SyncTa Local CA (*your computer's name*)** under *Downloaded Profile*, then **Install** twice and enter your passcode. *Not Verified* is expected: the certificate was made by your own computer.
+
+<p align="center">
+  <img src="docs/images/ios-6-downloaded-profile.png" width="200" alt="Downloaded Profile in VPN & Device Management">
+  <img src="docs/images/ios-7-install-profile.png" width="200" alt="Install Profile">
+  <img src="docs/images/ios-8-install-warning.png" width="200" alt="Unmanaged root certificate warning: Install">
+</p>
+
+4. **Trust it.** **Settings → General → About → Certificate Trust Settings**, turn on **SyncTa Local CA**, and tap **Continue**. It can only vouch for your own computer's local addresses, never real websites ([details](#privacy-and-security)).
+
+<p align="center">
+  <img src="docs/images/ios-9-trust.png" width="200" alt="Certificate Trust Settings: turn on SyncTa Local CA, then Continue">
+</p>
+
 5. **Try it.** Copy some text, run **CopyTa**, and paste on Windows (Ctrl+V).
 
 Your **other Apple devices** signed in to the same Apple Account get the pairing through iCloud automatically. Each still needs the certificate once: on a **Mac**, open `http://<your-pc>.local:47231` in Safari (the address is at the bottom of the pairing window), download the certificate, then in **Keychain Access** set *SyncTa Local CA → Trust → Always Trust*.
@@ -95,6 +120,11 @@ The first time each shortcut runs, iOS asks before it **connects to your Windows
 - Some prompts show raw, technical-looking data: your computer's name (like `my-pc.local`) and an access token. That's normal, it's the connection settings.
 - Check that the name is your own computer, then tap **Always Allow**. *Allow Once* means it asks again next time.
 - Sending big videos? Also turn on **Settings → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**.
+
+<p align="center">
+  <img src="docs/images/ios-share-dropta.png" width="200" alt="Share sheet with DropTa">
+  <img src="docs/images/ios-always-allow.png" width="200" alt="Allow DropTa to send to your computer: Always Allow">
+</p>
 
 ### Windows asks "is this app safe?"
 
