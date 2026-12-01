@@ -1,6 +1,9 @@
+[workspace]
+members = [".", "shell"]
+
 [package]
 name = "syncta"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
 description = "Share files and clipboard between Windows and iPhone, iPad and Mac on your local network — no app needed on Apple devices."

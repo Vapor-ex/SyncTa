@@ -17,13 +17,25 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Build
-        run: cargo build --release --locked
+        run: cargo build --release --workspace --locked
+      - name: Build and sign the Windows 11 menu package
+        shell: pwsh
+        env:
+          SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+          SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+        run: |
+          if (-not $env:SIGNING_PFX_BASE64) { Write-Warning 'No signing secret: building without the Windows 11 menu package'; exit 0 }
+          $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
+          ./tools/make-package.ps1 -Version '${{ github.ref_name }}'.TrimStart('v') -Pfx $pfx -Password $env:SIGNING_PFX_PASSWORD -OutDir dist
+          Remove-Item $pfx
       - name: Package
         shell: pwsh
         run: |
           $out = "SyncTa-${{ github.ref_name }}-windows-x64"
           New-Item -ItemType Directory $out | Out-Null
-          Copy-Item target/release/SyncTa.exe, README.md, LICENSE $out
+          Copy-Item target/release/SyncTa.exe, target/release/syncta_shell.dll, README.md, LICENSE $out
+          if (Test-Path dist/SyncTa.msix) { Copy-Item dist/SyncTa.msix, dist/SyncTa.cer $out }
           Copy-Item docs/shortcuts.md "$out/Shortcuts-setup.md"
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip"
           Copy-Item target/release/SyncTa.exe SyncTa.exe
@@ -41,6 +53,12 @@ jobs:
         with:
           generate_release_notes: true
           body: |
+            ## Which download?
+
+            - **`SyncTa-${{ github.ref_name }}-windows-x64.zip`** (recommended): unzip into any folder and double-click `SyncTa.exe`. Includes the files for the **Windows 11 right-click entry** (turn it on in the tray menu; Windows asks for administrator approval once to trust the SyncTa certificate).
+            - **`SyncTa.exe`**: the same app as a single file, with the classic (Shift + right-click) entry only.
+            - **`*.shortcut`**: the four Apple Shortcuts (SyncTa Pair, DropTa, CopyTa, GetTa).
+
             ## Verify your download
 
             Each file is built by this repository's GitHub Actions from the tagged commit and carries a signed build attestation:

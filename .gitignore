@@ -1,10 +1,13 @@
 /target
 *.pem
 *.cer
+!packaging/SyncTa.cer
 *.key
 .env
 
 # Local build output
 shortcuts/signed/
+dist/
+*.pfx
 __pycache__/
 .DS_Store

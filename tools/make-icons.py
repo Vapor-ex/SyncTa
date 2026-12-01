@@ -78,6 +78,12 @@ def main() -> None:
     social_preview().save(ASSETS / "social-preview.png", optimize=True)
     for f in ("syncta.ico", "syncta-256.png", "social-preview.png"):
         print(f"{f}: {(ASSETS / f).stat().st_size / 1024:.1f} KB")
+    # Logos required by the sparse package (packaging/AppxManifest.xml).
+    pkg = ASSETS.parent / "packaging" / "Assets"
+    pkg.mkdir(parents=True, exist_ok=True)
+    for name, size in (("Square150x150Logo.png", 150), ("Square44x44Logo.png", 44), ("StoreLogo.png", 50)):
+        tile(size).save(pkg / name)
+        print(f"packaging/Assets/{name}: {size}px")
 
 
 if __name__ == "__main__":
