@@ -152,7 +152,9 @@ fn esc(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// `syncta pair`: make sure the server is running, then open the pairing page in the browser.
+/// Make sure the server is running, then open the pairing page in the browser.
+/// (On Windows the tray app shows a native pairing window instead.)
+#[cfg_attr(windows, allow(dead_code))]
 pub fn open_pairing_page() -> Result<()> {
     let cfg = Config::load_or_create()?;
     let addr = SocketAddr::from(([127, 0, 0, 1], cfg.setup_port));
@@ -192,6 +194,9 @@ mod tests {
             setup_port: 2,
             token: "t".into(),
             receive_dir: "x".into(),
+            share_clipboard: true,
+            notifications: true,
+            setup_done: true,
         };
         let p = pairing_payload(&cfg, "AA:BB");
         assert_eq!(p["syncta"], 1);

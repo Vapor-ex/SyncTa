@@ -41,9 +41,14 @@ pub struct AppState {
 
 type Shared = Arc<AppState>;
 
-pub fn run() -> Result<()> {
-    let _log_guard = init_logging();
-    let cfg = Config::load_or_create()?;
+/// Logging must live as long as the process; the guard is kept here once initialised.
+static LOG_GUARD: std::sync::OnceLock<Option<tracing_appender::non_blocking::WorkerGuard>> =
+    std::sync::OnceLock::new();
+
+/// Run the server on the current thread until it stops (headless mode: `syncta serve`, used by CI).
+pub fn run_blocking() -> Result<()> {
+    LOG_GUARD.get_or_init(init_logging);
+    let cfg = config::current();
     let ips = config::local_ipv4s();
     let tls = tls::ensure(&config::hostname(), &ips)?;
     info!(version = env!("CARGO_PKG_VERSION"), ?ips, "starting syncta");
@@ -53,6 +58,18 @@ pub fn run() -> Result<()> {
         .enable_all()
         .build()?
         .block_on(serve(cfg, tls))
+}
+
+/// Start the server on a background thread (tray app). Errors are logged.
+pub fn start_in_background() {
+    std::thread::Builder::new()
+        .name("syncta-server".into())
+        .spawn(|| {
+            if let Err(e) = run_blocking() {
+                error!(error = %e, "server stopped");
+            }
+        })
+        .expect("spawning server thread");
 }
 
 async fn serve(cfg: Config, tls: tls::TlsMaterial) -> Result<()> {
@@ -170,7 +187,15 @@ async fn ping(State(state): State<Shared>) -> Json<serde_json::Value> {
     )
 }
 
+fn clipboard_disabled() -> Option<Response> {
+    (!config::current().share_clipboard)
+        .then(|| (StatusCode::NO_CONTENT, [("X-Syncta-Reason", "disabled")]).into_response())
+}
+
 async fn get_clipboard() -> Response {
+    if let Some(r) = clipboard_disabled() {
+        return r;
+    }
     match tokio::task::spawn_blocking(clipboard::read_text).await {
         Ok(Ok(ClipText::Text(text))) => {
             ([(header::CONTENT_TYPE, "text/plain; charset=utf-8")], text).into_response()
@@ -192,6 +217,9 @@ struct ClipBody {
 }
 
 async fn set_clipboard(headers: HeaderMap, body: Bytes) -> Response {
+    if let Some(r) = clipboard_disabled() {
+        return r;
+    }
     let is_json = headers
         .get(header::CONTENT_TYPE)
         .and_then(|v| v.to_str().ok())
@@ -214,6 +242,7 @@ async fn set_clipboard(headers: HeaderMap, body: Bytes) -> Response {
     match tokio::task::spawn_blocking(move || clipboard::write_text(&text)).await {
         Ok(Ok(())) => {
             info!(chars, "clipboard set from Apple device");
+            crate::events::emit(crate::events::Event::ClipboardReceived { chars });
             StatusCode::NO_CONTENT.into_response()
         }
         Ok(Err(e)) => internal(e),
@@ -231,7 +260,8 @@ async fn upload_files(
     Query(q): Query<UploadQuery>,
     req: Request,
 ) -> Response {
-    let dir = state.cfg.receive_dir.clone();
+    let _ = &state;
+    let dir = config::current().receive_dir; // live: the tray may change it
     if let Err(e) = tokio::fs::create_dir_all(&dir).await {
         return internal(e.into());
     }
@@ -314,6 +344,9 @@ async fn upload_files(
         })
         .collect();
     info!(?names, "received files");
+    for path in &saved {
+        crate::events::emit(crate::events::Event::FileReceived(path.clone()));
+    }
     Json(json!({ "saved": names, "folder": dir })).into_response()
 }
 
