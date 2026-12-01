@@ -80,10 +80,6 @@ def fields(items) -> dict:
     }
 
 
-def file_value(ref: dict) -> dict:
-    return {"Value": ref, "WFSerializationType": "WFTokenAttachmentParameterState"}
-
-
 class Shortcut:
     def __init__(self, name: str):
         self.name, self.actions = name, []
@@ -106,14 +102,9 @@ class Shortcut:
         })
         return group
 
-    def if_contains(self, ref: dict, needle: str) -> str:
-        group = new_uuid()
-        self.add("conditional", {
-            "GroupingIdentifier": group, "WFControlFlowMode": 0, "WFCondition": 99,  # 99 = "contains"
-            "WFConditionalActionString": needle,
-            "WFInput": {"Type": "Variable", "Variable": token(ref)},
-        })
-        return group
+    # Note: there is deliberately no "contains" condition helper. A generated condition 99
+    # ("contains") imported on iOS 27 with its comparison value missing ("Please choose a value
+    # for each parameter"), so checks use Get Dictionary Value + "has any value" instead.
 
     def value(self, source: dict, key: str, output: str) -> Out:
         """Explicit Get Dictionary Value action (more robust than key aggrandizements on variables)."""
@@ -232,9 +223,20 @@ def send_to_pc() -> tuple[Shortcut, dict]:
     sc = Shortcut("Send to PC")
     pc_name, base, auth = sc.connection()
     loop = sc.repeat_each(SHORTCUT_INPUT)
-    sc.request(base, auth, ("/files",), "POST", {
-        "WFHTTPBodyType": "Form",
-        "WFFormValues": fields([("file", 5, file_value(variable("Repeat Item")))]),
+    # A file-typed *Form* field arrived on the PC without the file part (0-byte upload), so send
+    # the item itself as the request body and pass its original name in the URL. The PC adds an
+    # extension from the content if the name has none (e.g. IMG_1234 -> IMG_1234.heic).
+    base_name = sc.add("properties.files", {
+        "WFInput": token(variable("Repeat Item")), "WFContentItemPropertyName": "Name",
+    }, "Item Name")
+    extension = sc.add("properties.files", {
+        "WFInput": token(variable("Repeat Item")), "WFContentItemPropertyName": "File Extension",
+    }, "Item Extension")
+    full_name = sc.add("gettext", {"WFTextActionText": text(base_name.ref(), ".", extension.ref())}, "Upload Name")
+    encoded = sc.add("urlencode", {"WFInput": text(full_name.ref()), "WFEncodeMode": "Encode"}, "Encoded Upload Name")
+    sc.request(base, auth, ("/files?name=", encoded.ref()), "POST", {
+        "WFHTTPBodyType": "File",
+        "WFRequestVariable": token(variable("Repeat Item")),
     })
     sc.end_repeat(loop)
     sc.notify("Sent to ", pc_name.ref())
@@ -269,8 +271,13 @@ def get_from_pc() -> tuple[Shortcut, dict]:
     file_name = sc.value(variable("Repeat Item"), "name", "File Name")
     encoded = sc.add("urlencode", {"WFInput": text(file_name.ref()), "WFEncodeMode": "Encode"}, "Encoded Name")
     item = sc.request(base, auth, ("/queue/", encoded.ref()), output="Queued File")
+    # Save File would otherwise name the item after its type (see Syncta Pair), so set the
+    # original name explicitly; it already carries its extension.
+    named = sc.add("setitemname", {
+        "WFInput": token(item.ref()), "WFName": text(file_name.ref()), "WFDontIncludeFileExtension": True,
+    }, "Named File")
     sc.add("documentpicker.save", {
-        "WFInput": token(item.ref()),
+        "WFInput": token(named.ref()),
         "WFFileDestinationPath": text("Syncta/Inbox/", file_name.ref()),
         "WFSaveFileOverwrite": False, "WFAskWhereToSave": False,
     })

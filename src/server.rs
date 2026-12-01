@@ -241,7 +241,14 @@ async fn upload_files(
         .and_then(|v| v.to_str().ok())
         .is_some_and(|v| v.starts_with("multipart/form-data"));
 
+    let content_type = req
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+
     let mut saved = Vec::new();
+    let mut empty = 0;
     let result: Result<()> = async {
         if is_multipart {
             let mut form = Multipart::from_request(req, &()).await?;
@@ -249,24 +256,42 @@ async fn upload_files(
                 let Some(raw_name) = field.file_name().map(str::to_owned) else {
                     continue;
                 };
-                let path = files::unique_path(&dir, &files::sanitize_name(&raw_name));
-                let mut out = tokio::fs::File::create(&path).await?;
+                let field_type = field.content_type().map(str::to_owned);
+                let part = part_path(&dir);
+                let mut out = tokio::fs::File::create(&part).await?;
                 while let Some(chunk) = field.chunk().await? {
                     out.write_all(&chunk).await?;
                 }
                 out.flush().await?;
-                saved.push(path);
+                drop(out);
+                match finish_upload(&dir, &part, &raw_name, field_type.as_deref()).await? {
+                    Some(path) => saved.push(path),
+                    None => empty += 1,
+                }
             }
         } else {
-            let name = files::sanitize_name(q.name.as_deref().unwrap_or("received"));
-            let path = files::unique_path(&dir, &name);
-            let mut out = tokio::fs::File::create(&path).await?;
+            // Raw body (what the "Send to PC" shortcut sends): the file itself, name in ?name=.
+            let part = part_path(&dir);
+            let mut out = tokio::fs::File::create(&part).await?;
             let mut stream = req.into_body().into_data_stream();
             while let Some(chunk) = stream.next().await {
                 out.write_all(&chunk?).await?;
             }
             out.flush().await?;
-            saved.push(path);
+            drop(out);
+            let name = q.name.as_deref().filter(|n| !n.trim().is_empty());
+            let fallback = default_upload_name();
+            match finish_upload(
+                &dir,
+                &part,
+                name.unwrap_or(&fallback),
+                content_type.as_deref(),
+            )
+            .await?
+            {
+                Some(path) => saved.push(path),
+                None => empty += 1,
+            }
         }
         Ok(())
     }
@@ -274,6 +299,10 @@ async fn upload_files(
 
     if let Err(e) = result {
         return (StatusCode::BAD_REQUEST, format!("upload failed: {e}")).into_response();
+    }
+    if saved.is_empty() {
+        warn!(empty, ?content_type, "upload contained no file data");
+        return (StatusCode::BAD_REQUEST, "upload contained no file data").into_response();
     }
     let names: Vec<String> = saved
         .iter()
@@ -286,6 +315,48 @@ async fn upload_files(
         .collect();
     info!(?names, "received files");
     Json(json!({ "saved": names, "folder": dir })).into_response()
+}
+
+/// Temporary file for an upload in progress (hidden from the user's view by the `.part` suffix).
+fn part_path(dir: &std::path::Path) -> std::path::PathBuf {
+    dir.join(format!(".syncta-{}.part", config::new_token()))
+}
+
+/// Name for an upload that arrived without one, e.g. "Syncta 2026-12-01 19-17-23".
+fn default_upload_name() -> String {
+    let now = time::OffsetDateTime::now_local().unwrap_or_else(|_| time::OffsetDateTime::now_utc());
+    format!(
+        "Syncta {:04}-{:02}-{:02} {:02}-{:02}-{:02}",
+        now.year(),
+        u8::from(now.month()),
+        now.day(),
+        now.hour(),
+        now.minute(),
+        now.second()
+    )
+}
+
+/// Turn a finished `.part` file into its final name: sanitized, with a proper extension, never
+/// overwriting an existing file. Empty uploads are discarded (returns `None`).
+async fn finish_upload(
+    dir: &std::path::Path,
+    part: &std::path::Path,
+    name: &str,
+    content_type: Option<&str>,
+) -> Result<Option<std::path::PathBuf>> {
+    use tokio::io::AsyncReadExt;
+    let len = tokio::fs::metadata(part).await?.len();
+    if len == 0 {
+        tokio::fs::remove_file(part).await.ok();
+        return Ok(None);
+    }
+    let mut head = vec![0u8; 64];
+    let n = tokio::fs::File::open(part).await?.read(&mut head).await?;
+    head.truncate(n);
+    let final_name = files::with_extension(&files::sanitize_name(name), content_type, &head);
+    let path = files::unique_path(dir, &final_name);
+    tokio::fs::rename(part, &path).await?;
+    Ok(Some(path))
 }
 
 async fn list_queue() -> Response {
