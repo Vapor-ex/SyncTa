@@ -47,7 +47,7 @@ SyncTa is a **portable app**: no installer, everything lives in one folder.
 3. Scan the QR code with the **SyncTa Pair** shortcut on your iPhone.
 4. Optional, Windows 11: tray menu → **Right-click "CopyTa" (Windows 11 menu)** puts the entry in the compact menu (no Shift needed). Windows asks for administrator approval once to trust the SyncTa package certificate.
 
-SyncTa then lives in the **tray** (the paper plane). Its menu has *Pair a device*, *Open received files*, *Copy address*, and toggles for *Start at sign-in*, *Share clipboard*, *Notifications*, the right-click entries and the Start menu shortcut. *Remove from Windows* undoes everything, after which you can delete the folder. If you move the folder, launch SyncTa from its new place and the shortcuts follow (turn the Windows 11 menu off and on again to re-point it).
+SyncTa then lives in the **tray** (the paper plane). Its menu has *Pair a device*, *Open received files*, *Copy address*, and toggles for *Start at sign-in*, *Share clipboard*, *Notifications*, the right-click entries and the Start menu shortcut. *Remove from Windows* undoes everything, after which you can delete the folder. If you move or update SyncTa, launch it from its new place and every entry follows, including the Windows 11 menu.
 
 > SyncTa is not code-signed by a public certificate authority yet, so SmartScreen may warn on first run and Defender may flag new builds with a generic machine-learning detection. Every release can be verified: `gh attestation verify SyncTa.exe -R Vapor-ex/SyncTa`.
 

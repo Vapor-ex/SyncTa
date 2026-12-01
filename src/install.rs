@@ -109,16 +109,39 @@ mod imp {
         win11_menu_files().is_some()
     }
 
-    pub fn win11_menu_enabled() -> bool {
+    /// The registered package, if any: (full name, folder it was registered from).
+    fn win11_registration() -> Option<(String, PathBuf)> {
         let repo = r"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages";
-        hkcu()
-            .open_subkey_with_flags(repo, KEY_READ)
-            .map(|k| {
-                k.enum_keys()
-                    .flatten()
-                    .any(|name| name.starts_with(&format!("{PACKAGE_NAME}_")))
-            })
-            .unwrap_or(false)
+        let packages = hkcu().open_subkey_with_flags(repo, KEY_READ).ok()?;
+        let name = packages
+            .enum_keys()
+            .flatten()
+            .find(|name| name.starts_with(&format!("{PACKAGE_NAME}_")))?;
+        let root: String = packages
+            .open_subkey_with_flags(&name, KEY_READ)
+            .and_then(|k| k.get_value("PackageRootFolder"))
+            .unwrap_or_default();
+        Some((name, PathBuf::from(root)))
+    }
+
+    pub fn win11_menu_enabled() -> bool {
+        win11_registration().is_some()
+    }
+
+    /// Registered from another folder (SyncTa was moved) or by an older SyncTa (updated)?
+    fn win11_menu_outdated() -> bool {
+        let Some((name, root)) = win11_registration() else {
+            return false;
+        };
+        let Some((dir, ..)) = win11_menu_files() else {
+            return false;
+        };
+        let moved = !root
+            .to_string_lossy()
+            .trim_end_matches('\\')
+            .eq_ignore_ascii_case(dir.to_string_lossy().trim_end_matches('\\'));
+        let version = format!("_{}.0_", env!("CARGO_PKG_VERSION"));
+        moved || !name.contains(&version)
     }
 
     fn powershell(script: &str) -> Result<String> {
@@ -196,6 +219,14 @@ Add-AppxPackage -Path {msix} -ExternalLocation {dir} -ForceUpdateFromAnyVersion
         if start_menu_enabled() {
             let _ = set_start_menu(true);
         }
+        // Re-registering takes a few seconds (PowerShell); the certificate is already trusted.
+        if win11_menu_outdated() {
+            std::thread::spawn(|| {
+                if let Err(e) = set_win11_menu(true) {
+                    tracing::warn!("could not update the Windows 11 menu entry: {e:#}");
+                }
+            });
+        }
     }
 }
 
@@ -211,7 +242,7 @@ pub fn install() -> Result<()> {
     println!("Installed for this user ({}):", exe.display());
     println!("  - starts at sign-in");
     println!(
-        "  - right-click a file → \"CopyTa to iPhone / Mac\" (Windows 11: Shift + right-click)"
+        "  - right-click a file → \"CopyTa to iPhone / Mac\" (Windows 11: Shift + right-click, or turn on the Windows 11 menu in the tray)"
     );
     println!("  - \"SyncTa\" in the Start menu");
     println!("Double-click SyncTa.exe (or the Start menu entry) to pair your iPhone, iPad or Mac.");
