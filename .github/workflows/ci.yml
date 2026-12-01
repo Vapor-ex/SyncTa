@@ -24,6 +24,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Format
         run: cargo fmt --all -- --check
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+      - name: Audit dependencies (RustSec advisories)
+        run: cargo audit
       - name: Clippy
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Test

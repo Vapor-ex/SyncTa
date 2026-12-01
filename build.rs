@@ -3,6 +3,7 @@
 
 fn main() {
     println!("cargo:rerun-if-changed=assets/syncta.ico");
+    println!("cargo:rerun-if-changed=assets/SyncTa.exe.manifest");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
@@ -15,7 +16,9 @@ fn main() {
             "Comments",
             "Files and clipboard between Windows and iPhone, iPad and Mac",
         )
-        .set("LegalCopyright", "MIT License, Vapor-ex");
+        .set("LegalCopyright", "MIT License, Vapor-ex")
+        // Application manifest: runs as invoker (no admin), supported Windows versions, DPI awareness.
+        .set_manifest_file("assets/SyncTa.exe.manifest");
     if let Err(e) = res.compile() {
         panic!("failed to embed the Windows icon: {e}");
     }

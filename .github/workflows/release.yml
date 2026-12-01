@@ -5,7 +5,9 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: write       # create the release
+  id-token: write       # sign the build provenance (Sigstore)
+  attestations: write   # publish the attestation
 
 jobs:
   release:
@@ -25,9 +27,34 @@ jobs:
           Copy-Item docs/shortcuts.md "$out/Shortcuts-setup.md"
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip"
           Copy-Item target/release/SyncTa.exe SyncTa.exe
+          Get-FileHash SyncTa.exe, "$out.zip" -Algorithm SHA256 |
+            ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            SyncTa.exe
+            SyncTa-${{ github.ref_name }}-windows-x64.zip
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          body: |
+            ## Verify your download
+
+            Each file is built by this repository's GitHub Actions from the tagged commit and carries a signed build attestation:
+
+            ```
+            gh attestation verify SyncTa.exe -R Vapor-ex/SyncTa
+            ```
+
+            Or compare the SHA-256 hash with `SHA256SUMS.txt` (PowerShell: `Get-FileHash SyncTa.exe`).
+
+            `SyncTa.exe` is not code-signed yet, so Windows SmartScreen may warn, and Microsoft Defender can flag new builds with a generic machine-learning detection (e.g. `Bearfoos.A!ml`). Verify the file as above; false positives can be reported at https://www.microsoft.com/wdsi/filesubmission.
+
+            The signed Apple Shortcuts (`*.shortcut`) are attached by the maintainer shortly after the release (signing requires a Mac).
           files: |
             SyncTa-${{ github.ref_name }}-windows-x64.zip
             SyncTa.exe
+            SHA256SUMS.txt
