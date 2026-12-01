@@ -13,7 +13,7 @@ categories = ["command-line-utilities", "network-programming"]
 anyhow = "1"
 axum = { version = "0.8", features = ["multipart"] }
 axum-server = { version = "0.7", features = ["tls-rustls-no-provider"] }
-base64 = "0.22"
+base64 = "0.23"
 clap = { version = "4", features = ["derive"] }
 dirs = "5"
 futures-util = "0.3"
