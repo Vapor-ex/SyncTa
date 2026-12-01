@@ -1,15 +1,28 @@
 # Apple-side setup (Shortcuts)
 
-Syncta needs **no app** on iPhone, iPad or Mac — just four shortcuts. Build them once (≈10 minutes); they sync to your other devices through iCloud. Signed one-tap versions will be attached to a future release.
+Syncta needs **no app** on iPhone, iPad or Mac — just four shortcuts. They sync to your other devices through iCloud.
 
 | Shortcut | Run it from | What it does |
 |---|---|---|
 | **Syncta Pair** | Once, after `syncta pair` on the PC | Scans the QR code and saves the connection settings to iCloud Drive |
-| **Send to PC** | Share sheet (Photos, Files, Safari…) | Sends files and photos; shared text goes to the PC clipboard |
-| **Send Clipboard to PC** | Back Tap, Action button, Control Center, widget | Sends the current clipboard |
-| **Get from PC** | Tap, Back Tap or an automation | Copies the PC clipboard and downloads queued files |
+| **Send to PC** | Share sheet (Photos, Files, Safari…) | Sends files, photos and shared text (as a `.txt` file) to `Downloads\Syncta` |
+| **Send Clipboard to PC** | Back Tap, Action button, Control Center, widget | Sends the current clipboard text |
+| **Get from PC** | Tap, Back Tap or an automation | Copies the PC clipboard and downloads queued files to `iCloud Drive/Shortcuts/Syncta/Inbox` |
 
-Values in `«…»` are variables you pick from the *Variables* list in the Shortcuts editor.
+## Install the ready-made shortcuts (recommended)
+
+The repository generates all four shortcuts (`tools/make-shortcuts.py` → `shortcuts/unsigned/`). Apple only imports signed shortcuts, so sign them once on a Mac:
+
+1. On the Mac, get the repository (`git clone https://github.com/Vapor-ex/syncta` or *Code → Download ZIP*).
+2. In Terminal: `cd syncta && ./shortcuts/sign.sh` (needs the Mac to be signed in to iCloud).
+3. Double-click each file in `shortcuts/signed/` to add it on the Mac, and AirDrop them to your iPhone/iPad to add them there.
+4. On the PC run `syncta pair`, then run **Syncta Pair** on the iPhone and scan the QR code.
+
+Releases will include pre-signed shortcuts, so this step will go away.
+
+## Or build them yourself
+
+The rest of this page describes each shortcut action by action — useful if you want to customise them. Values in `«…»` are variables you pick from the *Variables* list in the Shortcuts editor.
 
 ---
 
