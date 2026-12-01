@@ -36,13 +36,17 @@ jobs:
           $out = "SyncTa-${{ github.ref_name }}-windows-x64"
           New-Item -ItemType Directory $out | Out-Null
           Copy-Item target/release/SyncTa.exe, target/release/syncta_shell.dll, README.md, LICENSE $out
-          if (Test-Path dist/SyncTa.msix) { Copy-Item dist/SyncTa.msix, dist/SyncTa.cer $out }
+          if (Test-Path dist/SyncTa.msix) {
+            Copy-Item dist/SyncTa.msix, dist/SyncTa.cer $out
+            # A sparse package reads its logos from the external folder, not from the .msix.
+            Copy-Item -Recurse packaging/Assets "$out/Assets"
+          }
           Copy-Item docs/shortcuts.md "$out/Shortcuts-setup.md"
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip"
           Copy-Item target/release/SyncTa.exe SyncTa.exe
           Get-FileHash SyncTa.exe, "$out.zip" -Algorithm SHA256 |
             ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
-            Set-Content -Encoding ascii SHA256SUMS.txt
+            ForEach-Object -Begin { $all = '' } -Process { $all += "$_`n" } -End { [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", $all) }
           Get-Content SHA256SUMS.txt
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v2
