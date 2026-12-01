@@ -12,6 +12,23 @@ use crate::config;
 pub struct QueueItem {
     pub name: String,
     pub size: u64,
+    /// Present (true) for photos and videos, so the GetTa shortcut can save them to Photos
+    /// with a simple "has any value" check instead of a file-type condition.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub media: bool,
+}
+
+/// Photos and videos, judged by file extension.
+pub fn is_media(name: &str) -> bool {
+    let ext = Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    matches!(ext.as_str(), "heic" | "heif" | "avif")
+        || mime_guess::from_ext(&ext)
+            .first()
+            .is_some_and(|m| matches!(m.type_().as_str(), "image" | "video"))
 }
 
 /// Make an untrusted file name safe for Windows: no path parts, no reserved characters or device names.
@@ -170,13 +187,14 @@ pub fn list_queue() -> Result<Vec<QueueItem>> {
         .filter_map(|e| {
             let meta = e.metadata().ok()?;
             meta.is_file().then(|| {
-                (
-                    meta.modified().unwrap_or(std::time::UNIX_EPOCH),
+                (meta.modified().unwrap_or(std::time::UNIX_EPOCH), {
+                    let name = e.file_name().to_string_lossy().into_owned();
                     QueueItem {
-                        name: e.file_name().to_string_lossy().into_owned(),
+                        media: is_media(&name),
+                        name,
                         size: meta.len(),
-                    },
-                )
+                    }
+                })
             })
         })
         .collect();
@@ -265,6 +283,16 @@ mod tests {
             extension_for_mime("application/pdf; charset=binary").as_deref(),
             Some("pdf")
         );
+    }
+
+    #[test]
+    fn media_detection() {
+        for m in ["IMG_1.HEIC", "a.jpg", "b.png", "c.mov", "d.mp4", "e.webp"] {
+            assert!(is_media(m), "{m} should be media");
+        }
+        for f in ["report.pdf", "notes.txt", "archive.zip", "noext"] {
+            assert!(!is_media(f), "{f} should not be media");
+        }
     }
 
     #[test]

@@ -29,7 +29,7 @@ struct Cli {
 enum Command {
     /// Run the background server (default when no command is given).
     Run,
-    /// Queue files so your Apple devices can fetch them ("Get from PC" shortcut).
+    /// Queue files so your Apple devices can fetch them ("GetTa" shortcut).
     Send {
         /// Files to queue.
         #[arg(required = true)]

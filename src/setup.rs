@@ -45,7 +45,7 @@ async fn favicon() -> Response {
         .into_response()
 }
 
-/// JSON encoded in the pairing QR code; the "Syncta Pair" Shortcut saves it as its config.
+/// JSON encoded in the pairing QR code; the "SyncTa Pair" Shortcut saves it as its config.
 pub fn pairing_payload(cfg: &Config, fingerprint: &str) -> serde_json::Value {
     json!({
         "syncta": 1,
@@ -115,7 +115,7 @@ async fn pair_page(
     Html(page(
         "Pair a device",
         &format!(
-            r#"<p>On your iPhone or iPad, run the <b>Syncta Pair</b> shortcut and scan this code.
+            r#"<p>On your iPhone or iPad, run the <b>SyncTa Pair</b> shortcut and scan this code.
 The settings sync through iCloud, so your other Apple devices are paired too.</p>
 <div class="qr">{svg}</div>
 <p class="small">Address: <code>{host}:{port}</code> · Certificate: <code>{fp}</code></p>

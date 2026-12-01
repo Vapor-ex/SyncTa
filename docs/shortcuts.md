@@ -4,10 +4,12 @@ Syncta needs **no app** on iPhone, iPad or Mac — just four shortcuts. They syn
 
 | Shortcut | Run it from | What it does |
 |---|---|---|
-| **Syncta Pair** | Once, after `syncta pair` on the PC | Scans the QR code and saves the connection settings to iCloud Drive |
-| **Send to PC** | Share sheet (Photos, Files, Safari…) | Sends files, photos and shared text (as a `.txt` file) to `Downloads\Syncta` |
-| **Send Clipboard to PC** | Back Tap, Action button, Control Center, widget | Sends the current clipboard text |
-| **Get from PC** | Tap, Back Tap or an automation | Copies the PC clipboard and downloads queued files to `iCloud Drive/Shortcuts/Syncta/Inbox` |
+| **SyncTa Pair** | Once, after `syncta pair` on the PC | Scans the QR code and saves the connection settings to iCloud Drive |
+| **DropTa** | Share sheet (Photos, Files, Safari…) | Sends files, photos and shared text (as a `.txt` file) to the PC's `Downloads`, keeping their names |
+| **CopyTa** | Back Tap, Action button, Control Center, widget | Sends the current clipboard text |
+| **GetTa** | Tap, Back Tap or an automation | Copies the PC clipboard and downloads queued files: photos and videos to **Photos**, everything else to `iCloud Drive/Shortcuts/Syncta/Inbox`. Then shows a preview whose share button can save anywhere else (*Save to Files*) |
+
+Shortcut icons use Apple's built-in glyphs in dark grey (Shortcuts doesn't allow custom images). The first time **GetTa** saves a photo, iOS asks for access to Photos.
 
 ## Install the ready-made shortcuts (recommended)
 
@@ -16,13 +18,13 @@ The repository generates all four shortcuts (`tools/make-shortcuts.py` → `shor
 1. On the Mac, get the repository (`git clone https://github.com/Vapor-ex/syncta` or *Code → Download ZIP*).
 2. In Terminal: `cd syncta && ./shortcuts/sign.sh` (needs the Mac to be signed in to iCloud).
 3. Double-click each file in `shortcuts/signed/` to add it on the Mac, and AirDrop them to your iPhone/iPad to add them there.
-4. On the PC run `syncta pair`, then run **Syncta Pair** on the iPhone and scan the QR code.
+4. On the PC run `syncta pair`, then run **SyncTa Pair** on the iPhone and scan the QR code.
 
 Releases will include pre-signed shortcuts, so this step will go away.
 
 ### First run: iOS asks before sending anything
 
-The first time you run **Send to PC**, **Send Clipboard to PC** or **Get from PC**, iOS asks whether the shortcut may send data to your PC (its `.local` name, e.g. `my-pc.local`). This is a standard iOS privacy check for any shortcut that sends data over the network, and Syncta can't turn it off.
+The first time you run **DropTa**, **CopyTa** or **GetTa**, iOS asks whether the shortcut may send data to your PC (its `.local` name, e.g. `my-pc.local`). This is a standard iOS privacy check for any shortcut that sends data over the network, and Syncta can't turn it off.
 
 - The preview (and **View All**) shows the raw data being sent: your clipboard text or file, and the connection settings from `config.json` (JSON with the PC's address and access token). Looking technical is expected.
 - Check that the destination is your own PC's name, then choose **Always Allow**. Each shortcut asks once; **Allow Once** means it asks again next time.
@@ -35,7 +37,7 @@ The rest of this page describes each shortcut action by action — useful if you
 
 ---
 
-## 1. Syncta Pair
+## 1. SyncTa Pair
 
 1. **Scan QR or Barcode**
 2. **Text**: `«QR/Barcode»`
@@ -65,7 +67,7 @@ Begin each of the following shortcuts with these four actions:
 
 Every **Get Contents of URL** below gets a header `Authorization` = `«Auth»`.
 
-## 2. Send to PC
+## 2. DropTa
 
 Shortcut details → turn on **Show in Share Sheet**; accepted types: Images, Files, PDFs, Media, Text, URLs, Rich Text.
 
@@ -79,7 +81,7 @@ Shortcut details → turn on **Show in Share Sheet**; accepted types: Images, Fi
 8. **End Repeat**
 9. **Show Notification**: *Sent to «Dictionary.name»*
 
-## 3. Send Clipboard to PC
+## 3. CopyTa
 
 1. *Common start*
 2. **Get Clipboard**
@@ -94,9 +96,9 @@ Shortcut details → turn on **Show in Share Sheet**; accepted types: Images, Fi
 
 The first run asks for permission to send data to the PC and to read the clipboard; see [First run](#first-run-ios-asks-before-sending-anything).
 
-Bind it to a gesture: **Settings → Accessibility → Touch → Back Tap → Double Tap → Send Clipboard to PC**.
+Bind it to a gesture: **Settings → Accessibility → Touch → Back Tap → Double Tap → CopyTa**.
 
-## 4. Get from PC
+## 4. GetTa
 
 1. *Common start*
 2. **Get Contents of URL** `«Base»/clipboard` — GET, header `Authorization`
@@ -114,10 +116,10 @@ Bind it to a gesture: **Settings → Accessibility → Touch → Back Tap → Do
 
 ### Fetch automatically
 
-**Shortcuts → Automation → New Automation → Wi-Fi** → choose your home network → *Run Immediately* → run **Get from PC**. Add a second automation for your laptop hotspot if you use one. On iPhone, Back Tap (Triple Tap) or the Action button also work well.
+**Shortcuts → Automation → New Automation → Wi-Fi** → choose your home network → *Run Immediately* → run **GetTa**. Add a second automation for your laptop hotspot if you use one. On iPhone, Back Tap (Triple Tap) or the Action button also work well.
 
 ## Troubleshooting
 
 - **"The certificate for this server is invalid"** — the certificate is installed but not trusted: Settings → General → About → Certificate Trust Settings.
 - **"Could not connect"** — the PC and device must be on the same network (Wi-Fi or the iPhone's hotspot), Syncta must be running (`syncta status`), and Windows Firewall must allow it on private networks. If `.local` names don't resolve on your network, edit `iCloud Drive/Shortcuts/Syncta/config.json` and replace `host` with one of the addresses listed under `ips`.
-- **401 Unauthorized** — re-run *Syncta Pair* (the token on the PC changed).
+- **401 Unauthorized** — re-run *SyncTa Pair* (the token on the PC changed).

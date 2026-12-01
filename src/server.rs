@@ -270,7 +270,7 @@ async fn upload_files(
                 }
             }
         } else {
-            // Raw body (what the "Send to PC" shortcut sends): the file itself, name in ?name=.
+            // Raw body (what the "DropTa" shortcut sends): the file itself, name in ?name=.
             let part = part_path(&dir);
             let mut out = tokio::fs::File::create(&part).await?;
             let mut stream = req.into_body().into_data_stream();

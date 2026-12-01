@@ -20,8 +20,11 @@ CONFIG_PATH = "Syncta/config.json"
 OBJ = "￼"  # placeholder character for an inline variable
 
 CLIENT_VERSION = "5114.0.8.3"  # Shortcuts on iOS/macOS 27.2
-SLATE = 3031607807              # grey icon colour, matches the Syncta logo
-GLYPH = 59511
+# Shortcuts icons can only use Apple's glyphs and colour palette (no custom images). Dark grey with a
+# white glyph is the closest match to the Syncta app tile. Values from the Cherri compiler's tables
+# (RGBA): "darkgray" = 255, "gray" = 3031607807.
+ICON_COLOR = 255
+GLYPHS = {"paperAirplane": 59836, "clipboard": 59711, "downloadArrow": 59693, "QRCode": 59819}
 
 
 def new_uuid() -> str:
@@ -81,8 +84,8 @@ def fields(items) -> dict:
 
 
 class Shortcut:
-    def __init__(self, name: str):
-        self.name, self.actions = name, []
+    def __init__(self, name: str, glyph: str):
+        self.name, self.glyph, self.actions = name, GLYPHS[glyph], []
 
     def add(self, ident: str, params: dict, output: str | None = None) -> Out | None:
         uid = new_uuid()
@@ -163,7 +166,7 @@ class Shortcut:
             "WFWorkflowClientVersion": CLIENT_VERSION,
             "WFWorkflowMinimumClientVersion": 900,
             "WFWorkflowMinimumClientVersionString": "900",
-            "WFWorkflowIcon": {"WFWorkflowIconStartColor": SLATE, "WFWorkflowIconGlyphNumber": GLYPH},
+            "WFWorkflowIcon": {"WFWorkflowIconStartColor": ICON_COLOR, "WFWorkflowIconGlyphNumber": self.glyph},
             "WFWorkflowImportQuestions": [],
             "WFWorkflowTypes": types,
             "WFWorkflowInputContentItemClasses": inputs or [],
@@ -174,7 +177,7 @@ class Shortcut:
 
 
 def syncta_pair() -> tuple[Shortcut, dict]:
-    sc = Shortcut("Syncta Pair")
+    sc = Shortcut("SyncTa Pair", "QRCode")
     code = sc.add("scanbarcode", {}, "QR Code")
     # On iPhone the scan result also carries an image of the code, and "Get Dictionary from Input"
     # parses that image's metadata ({Exif}, PixelWidth, ...) instead of the JSON. Take the text first.
@@ -220,7 +223,7 @@ def syncta_pair() -> tuple[Shortcut, dict]:
 
 
 def send_to_pc() -> tuple[Shortcut, dict]:
-    sc = Shortcut("Send to PC")
+    sc = Shortcut("DropTa", "paperAirplane")
     pc_name, base, auth = sc.connection()
     loop = sc.repeat_each(SHORTCUT_INPUT)
     # A file-typed *Form* field arrived on the PC without the file part (0-byte upload), so send
@@ -246,7 +249,7 @@ def send_to_pc() -> tuple[Shortcut, dict]:
 
 
 def send_clipboard() -> tuple[Shortcut, dict]:
-    sc = Shortcut("Send Clipboard to PC")
+    sc = Shortcut("CopyTa", "clipboard")
     pc_name, base, auth = sc.connection()
     clip = sc.add("getclipboard", {}, "Clipboard")
     g = sc.if_has_value(clip.ref())
@@ -260,7 +263,7 @@ def send_clipboard() -> tuple[Shortcut, dict]:
 
 
 def get_from_pc() -> tuple[Shortcut, dict]:
-    sc = Shortcut("Get from PC")
+    sc = Shortcut("GetTa", "downloadArrow")
     pc_name, base, auth = sc.connection()
     clip = sc.request(base, auth, ("/clipboard",), output="PC Clipboard")
     g = sc.if_has_value(clip.ref())
@@ -269,26 +272,40 @@ def get_from_pc() -> tuple[Shortcut, dict]:
     queue = sc.request(base, auth, ("/queue",), output="Queue")
     loop = sc.repeat_each(queue.ref())
     file_name = sc.value(variable("Repeat Item"), "name", "File Name")
+    is_media = sc.value(variable("Repeat Item"), "media", "Is Media")
     encoded = sc.add("urlencode", {"WFInput": text(file_name.ref()), "WFEncodeMode": "Encode"}, "Encoded Name")
     item = sc.request(base, auth, ("/queue/", encoded.ref()), output="Queued File")
-    # Save File would otherwise name the item after its type (see Syncta Pair), so set the
+    # Save File would otherwise name the item after its type (see SyncTa Pair), so set the
     # original name explicitly; it already carries its extension.
     named = sc.add("setitemname", {
         "WFInput": token(item.ref()), "WFName": text(file_name.ref()), "WFDontIncludeFileExtension": True,
     }, "Named File")
+    # Photos and videos go to the Photos app; other files to iCloud Drive/Shortcuts/Syncta/Inbox.
+    # The PC marks media in the queue listing, so this is a "has any value" check, not a type test.
+    media = sc.if_has_value(is_media.ref())
+    sc.add("savetocameraroll", {"WFInput": token(named.ref())})
+    sc.otherwise(media)
     sc.add("documentpicker.save", {
         "WFInput": token(named.ref()),
         "WFFileDestinationPath": text("Syncta/Inbox/", file_name.ref()),
         "WFSaveFileOverwrite": False, "WFAskWhereToSave": False,
     })
+    sc.end_if(media)
+    sc.add("appendvariable", {"WFVariableName": "Received", "WFInput": token(named.ref())})
     sc.request(base, auth, ("/queue/", encoded.ref()), "DELETE", output="Deleted")
     sc.end_repeat(loop)
+    # Preview what arrived, like AirDrop; its share button saves anywhere else ("Save to Files").
+    received = sc.if_has_value(variable("Received"))
+    sc.add("previewdocument", {"WFInput": token(variable("Received"))})
+    sc.end_if(received)
     sc.notify("Synced with ", pc_name.ref())
     return sc, sc.plist(["WFWorkflowTypeShowInSearch"])
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    for old in OUT.glob("*.shortcut"):  # names may change between versions
+        old.unlink()
     for build in (syncta_pair, send_to_pc, send_clipboard, get_from_pc):
         sc, data = build()
         path = OUT / f"{sc.name}.shortcut"
