@@ -36,7 +36,7 @@ All team members use multi-factor authentication for GitHub and SignPath.
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-SyncTa only exchanges data with the Apple devices you pair with it, directly over your local network, when you run one of its shortcuts or choose *CopyTa to iPhone / Mac*. It has no cloud service, no accounts, no analytics and no automatic update checks. Details: [docs/technical.md](docs/technical.md#security-model).
+SyncTa only exchanges data with the Apple devices you pair with it, directly over your local network, when you run one of its shortcuts or choose *DropTa to iPhone / Mac*. It has no cloud service, no accounts, no analytics and no automatic update checks. Details: [docs/technical.md](docs/technical.md#security-model).
 
 ## Verify a download
 

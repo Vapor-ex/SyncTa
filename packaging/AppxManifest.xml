@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Sparse ("packaged with external location") manifest for SyncTa.
-  It gives SyncTa the package identity Windows 11 needs to show "CopyTa to iPhone / Mac" in the
+  It gives SyncTa the package identity Windows 11 needs to show "DropTa to iPhone / Mac" in the
   compact File Explorer context menu. The package itself only holds this manifest and logos;
   SyncTa.exe and syncta_shell.dll stay in the portable folder passed as -ExternalLocation.
   Built and signed by tools/make-package.ps1 ({{VERSION}} and {{PUBLISHER}} are filled in there).
@@ -48,7 +48,7 @@
         <desktop4:Extension Category="windows.fileExplorerContextMenus">
           <desktop4:FileExplorerContextMenus>
             <desktop5:ItemType Type="*">
-              <desktop5:Verb Id="CopyTa" Clsid="76FF5684-77B9-4966-A2C8-3F0EADEFD11A" />
+              <desktop5:Verb Id="DropTa" Clsid="76FF5684-77B9-4966-A2C8-3F0EADEFD11A" />
             </desktop5:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
