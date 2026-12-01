@@ -17,7 +17,7 @@ jobs:
     name: check
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -33,7 +33,7 @@ jobs:
       - name: Binary size
         shell: pwsh
         run: '"syncta.exe: {0:N2} MB" -f ((Get-Item target/release/syncta.exe).Length / 1MB)'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: syncta-windows-x64
           path: target/release/syncta.exe
