@@ -6,8 +6,12 @@ mod config;
 mod events;
 mod files;
 mod install;
+#[cfg(windows)]
+mod pair_window;
 mod server;
 mod setup;
+#[cfg(windows)]
+mod theme;
 mod tls;
 #[cfg(windows)]
 mod tray;
