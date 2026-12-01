@@ -30,14 +30,14 @@ jobs:
       - name: Audit dependencies (RustSec advisories)
         run: cargo audit
       - name: Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Test
-        run: cargo test --locked
+        run: cargo test --workspace --locked
       - name: Build release
-        run: cargo build --release --locked
+        run: cargo build --release --workspace --locked
       - name: Binary size
         shell: pwsh
-        run: '"SyncTa.exe: {0:N2} MB" -f ((Get-Item target/release/SyncTa.exe).Length / 1MB)'
+        run: '"SyncTa.exe: {0:N2} MB, syncta_shell.dll: {1:N0} KB" -f ((Get-Item target/release/SyncTa.exe).Length / 1MB), ((Get-Item target/release/syncta_shell.dll).Length / 1KB)'
       - name: End-to-end (real HTTPS server)
         shell: pwsh
         run: |
@@ -55,5 +55,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: SyncTa-windows-x64
-          path: target/release/SyncTa.exe
+          path: |
+            target/release/SyncTa.exe
+            target/release/syncta_shell.dll
           retention-days: 14

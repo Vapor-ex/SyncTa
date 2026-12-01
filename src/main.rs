@@ -49,6 +49,12 @@ enum Command {
     Uninstall,
     /// Print configuration, addresses and the queue.
     Status,
+    /// Turn the Windows 11 right-click menu entry on or off (asks for admin approval once).
+    #[command(name = "win11-menu")]
+    Win11Menu {
+        #[arg(value_parser = ["on", "off"])]
+        state: String,
+    },
 }
 
 fn main() -> Result<()> {
@@ -62,7 +68,23 @@ fn main() -> Result<()> {
         Some(Command::Install) => install::install(),
         Some(Command::Uninstall) => install::uninstall(),
         Some(Command::Status) => config::print_status(),
+        Some(Command::Win11Menu { state }) => win11_menu(state == "on"),
     }
+}
+
+#[cfg(windows)]
+fn win11_menu(on: bool) -> Result<()> {
+    install::set_win11_menu(on)?;
+    println!(
+        "Windows 11 right-click entry {}.",
+        if on { "enabled" } else { "removed" }
+    );
+    Ok(())
+}
+
+#[cfg(not(windows))]
+fn win11_menu(_on: bool) -> Result<()> {
+    anyhow::bail!("only available on Windows")
 }
 
 /// The portable app. On the first interactive launch it creates the Start menu shortcut, the

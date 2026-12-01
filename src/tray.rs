@@ -63,6 +63,7 @@ const ID_CLIPBOARD: usize = 11;
 const ID_NOTIFICATIONS: usize = 12;
 const ID_CONTEXT_MENU: usize = 13;
 const ID_START_MENU: usize = 14;
+const ID_WIN11_MENU: usize = 15;
 const ID_REMOVE: usize = 20;
 const ID_QUIT: usize = 21;
 
@@ -340,9 +341,23 @@ unsafe fn show_menu(hwnd: HWND) {
         "Show notifications",
         Some(cfg.notifications),
     );
+    let win11 = install::win11_menu_enabled();
+    let flags = MF_STRING
+        | if win11 { MF_CHECKED } else { 0 }
+        | if install::win11_menu_available() || win11 {
+            0
+        } else {
+            MF_GRAYED
+        };
+    AppendMenuW(
+        menu,
+        flags,
+        ID_WIN11_MENU,
+        wide("Right-click \"CopyTa\" (Windows 11 menu)").as_ptr(),
+    );
     add(
         ID_CONTEXT_MENU,
-        "Right-click \"CopyTa to iPhone / Mac\"",
+        "Right-click \"CopyTa\" (classic menu)",
         Some(install::context_menu_enabled()),
     );
     add(
@@ -394,6 +409,17 @@ fn run_command(hwnd: HWND, cmd: usize) -> Result<()> {
         }
         ID_CONTEXT_MENU => install::set_context_menu(!install::context_menu_enabled())?,
         ID_START_MENU => install::set_start_menu(!install::start_menu_enabled())?,
+        ID_WIN11_MENU => {
+            let turn_on = !install::win11_menu_enabled();
+            install::set_win11_menu(turn_on)?;
+            if turn_on {
+                message_box(
+                    "Done. Right-click any file and choose \"CopyTa to iPhone / Mac\" in the Windows 11 menu.\n\n\
+                     If it doesn't appear yet, sign out and back in (or restart File Explorer).",
+                    MB_ICONINFORMATION,
+                );
+            }
+        }
         ID_REMOVE => {
             let question = "Remove SyncTa from this computer?\n\nThis removes the sign-in entry, the right-click \
                             item and the Start menu shortcut, then quits. Afterwards you can delete the \
