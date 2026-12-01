@@ -196,6 +196,10 @@ How releases are built and signed: **[code signing policy](CODE_SIGNING_POLICY.m
 - [x] Mac: Finder Quick Action and menu bar for the shortcuts
 - [ ] Folder sending, images on the clipboard
 
+## Support SyncTa
+
+SyncTa is free, with no ads, accounts or tracking. If it saves you time, you can [sponsor its development on GitHub](https://github.com/sponsors/Vapor-ex) ♥. Starring the repository and telling a friend help too.
+
 ## License
 
 [MIT](LICENSE). SyncTa is not affiliated with Apple Inc. iPhone, iPad, Mac and AirDrop are trademarks of Apple Inc.
