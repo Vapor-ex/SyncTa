@@ -1,118 +1,156 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/syncta.svg">
-    <img src="assets/syncta-on-light.svg" alt="SyncTa logo: a paper plane seen from behind, its wings and keel forming a T" width="140">
+    <img src="assets/syncta-on-light.svg" alt="SyncTa logo: a paper plane seen from behind, its wings and keel forming a T" width="120">
   </picture>
 </p>
 
 <h1 align="center">SyncTa</h1>
 
 <p align="center">
+  <b>Share files and clipboard between Windows and your iPhone, iPad and Mac.</b><br>
+  No app to install on Apple devices: just four Shortcuts.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Vapor-ex/SyncTa/releases/latest"><img src="https://img.shields.io/github/v/release/Vapor-ex/SyncTa?color=475569" alt="Latest release"></a>
   <a href="https://github.com/Vapor-ex/SyncTa/actions/workflows/ci.yml"><img src="https://github.com/Vapor-ex/SyncTa/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475569" alt="MIT license"></a>
 </p>
 
-Share files and clipboard between **Windows** and your **iPhone, iPad and Mac** on the same Wi-Fi or hotspot — with **no app to install on Apple devices**. The Apple side is a handful of Shortcuts.
+<p align="center">
+  <img src="docs/images/how-it-works.svg" width="860" alt="DropTa and CopyTa send photos, files and the clipboard from iPhone to Windows. GetTa brings the Windows clipboard and right-clicked files to iPhone.">
+</p>
 
-- **Tiny Windows background app** — one 3 MB executable, ~17 MB of RAM, no Docker, no runtime.
-- **iPhone/iPad/Mac → Windows:** share sheet → *DropTa* (photos, files, text), or Back Tap → *CopyTa*.
-- **Windows → iPhone/iPad/Mac:** right-click a file → *CopyTa to iPhone / Mac*, then *GetTa* (or let an automation fetch it when you get home). *GetTa* also copies the Windows clipboard to the device.
-- **Encrypted** with HTTPS from a local certificate authority that is restricted to `.local` names and private IP ranges, plus a per-computer secret token.
-- **No typing addresses** — pair by scanning a QR code; pairing on one Apple device syncs to the others through iCloud.
-- **Private clipboard respected** — content that password managers mark as private is never shared.
+## What you can do
 
-> Status: **v0.2**, tested end to end on Windows 11 and iOS/macOS 27. The four shortcuts (**SyncTa Pair**, **DropTa**, **CopyTa**, **GetTa**) are attached to each [release](https://github.com/Vapor-ex/SyncTa/releases/latest) as signed, tap-to-install files; see [docs/shortcuts.md](docs/shortcuts.md).
-
-## How it works
-
-```
- iPhone / iPad / Mac                         Windows
-┌────────────────────┐   HTTPS (LAN/hotspot)   ┌──────────────────────────┐
-│ Shortcuts:         │ ──────────────────────▶ │ SyncTa.exe (background)  │
-│  DropTa            │   pc-name.local:47230   │  • clipboard  ⇄          │
-│  CopyTa            │ ◀────────────────────── │  • received files        │
-│  GetTa             │                         │  • queue (right-click)   │
-│  SyncTa Pair       │ ── http :47231 ───────▶ │  • CA certificate        │
-└────────────────────┘   (certificate only)    └──────────────────────────┘
-```
-
-Apple devices can't run background listeners without an app, so delivery to them is **pull-based**: the *GetTa* shortcut fetches the queue and clipboard when you tap it, use Back Tap, or when an automation fires (for example *When I join my home Wi-Fi*).
-
-## Install (Windows)
-
-SyncTa is a **portable app**: no installer, everything lives in one folder.
-
-1. Download **`SyncTa-<version>-windows-x64.zip`** from the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) and unzip it into a folder of your choice (e.g. `D:\Apps\SyncTa`).
-2. **Double-click `SyncTa.exe`.** The first launch adds a **SyncTa** Start menu shortcut, starts SyncTa at sign-in, adds **CopyTa to iPhone / Mac** to the right-click menu, and opens the pairing window. When Windows Firewall asks, allow **Private networks**.
-3. Scan the QR code with the **SyncTa Pair** shortcut on your iPhone.
-4. Optional, Windows 11: tray menu → **Right-click "CopyTa" (Windows 11 menu)** puts the entry in the compact menu (no Shift needed). Windows asks for administrator approval once to trust the SyncTa package certificate.
-
-SyncTa then lives in the **tray** (the paper plane). Its menu has *Pair a device*, *Open received files*, *Copy address*, and toggles for *Start at sign-in*, *Share clipboard*, *Notifications*, the right-click entries and the Start menu shortcut. *Remove from Windows* undoes everything, after which you can delete the folder. If you move or update SyncTa, launch it from its new place and every entry follows, including the Windows 11 menu.
-
-> SyncTa is not code-signed by a public certificate authority yet, so SmartScreen may warn on first run and Defender may flag new builds with a generic machine-learning detection. Every release can be verified: `gh attestation verify SyncTa.exe -R Vapor-ex/SyncTa`.
-
-## Set up your Apple devices
-
-Download the four shortcuts (**SyncTa Pair**, **DropTa**, **CopyTa**, **GetTa**) from the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) on your iPhone, iPad or Mac and tap to add them, then scan the pairing QR code with *SyncTa Pair* and trust the certificate. Because the settings live in iCloud Drive, your other Apple devices are paired automatically. Details and a manual build guide: **[docs/shortcuts.md](docs/shortcuts.md)**.
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| *(none)* / double-click | Start the tray app (or, if it is running, show the pairing window) |
-| `SyncTa run` | Start the tray app quietly (used at sign-in) |
-| `SyncTa pair` | Show the pairing window |
-| `SyncTa send <files…>` | Queue files for your Apple devices |
-| `SyncTa status` | Addresses, settings and queued files |
-| `SyncTa serve` | Server only, no tray or windows (scripts, CI) |
-| `SyncTa install` / `uninstall` | Start menu shortcut, sign-in startup and right-click menu (per user, no admin) |
-| `SyncTa win11-menu on\|off` | Windows 11 right-click entry (admin approval once, to trust the package certificate) |
-
-Files from Apple devices are saved to `Downloads`. Settings: `%APPDATA%\SyncTa`. Logs: `%LOCALAPPDATA%\SyncTa\logs`.
-
-## Security model
-
-- The API listens on your local networks only and requires a 256-bit bearer token, shared through the pairing QR code.
-- TLS uses a CA generated on your Windows computer. Its certificate carries **X.509 name constraints** — it can only vouch for `.local`, this computer's name and private IP ranges — so trusting it on your iPhone cannot let anyone impersonate real websites.
-- Port 47231 is plain HTTP and serves only the CA certificate and an instructions page. The pairing page (which contains the token) is only served to the Windows computer itself.
-- Clipboard content flagged by password managers (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory = 0`) is never sent.
-- The Windows 11 menu entry is a COM handler (`syncta_shell.dll`) registered through a sparse package signed with the SyncTa certificate (`SyncTa.cer`, `CN=SyncTa`). Trusting it lets Windows install packages signed by that certificate; it is not trusted for anything else (not for websites or other code). The handler runs in a separate host process, never inside Explorer.
-
-## API
-
-All routes require `Authorization: Bearer <token>`. Base URL: `https://<pc-name>.local:47230/api/v1`.
-
-| Method | Path | Description |
+| On your… | Do this | What happens |
 |---|---|---|
-| GET | `/ping` | Name and version |
-| GET | `/clipboard` | Windows clipboard text (`204` + `X-SyncTa-Reason: empty \| private` when nothing to share) |
-| POST | `/clipboard` | Set the Windows clipboard — `text/plain` body or JSON `{"text": "…"}` |
-| POST | `/files` | Upload — `multipart/form-data` (any file fields) or raw body with `?name=` |
-| GET | `/queue` | Files queued for Apple devices: `[{"name", "size", "media"?}]` (`media: true` for photos and videos) |
-| GET | `/queue/{name}` | Download a queued file |
-| DELETE | `/queue/{name}` | Remove it after downloading |
+| iPhone, iPad, Mac | Share sheet → **DropTa** | Photos, videos, PDFs and text land in **Downloads** on Windows, with their original names. |
+| iPhone, iPad, Mac | Run **CopyTa** (tip: [Back Tap](#extras)) | Your clipboard is ready to paste on Windows. |
+| Windows | Right-click files → **CopyTa to iPhone / Mac** | The files wait for your device… |
+| iPhone, iPad, Mac | Run **GetTa** | …and arrive. Photos and videos go to **Photos**, other files to **iCloud Drive › Shortcuts › SyncTa › Inbox**, with a preview. GetTa also brings over the Windows clipboard. |
+
+Windows shows a notification when something arrives; click it to open the file's folder. Everything travels directly over your Wi-Fi (or your iPhone's hotspot), encrypted, without any cloud service or account.
+
+## Set up (about 5 minutes)
+
+### 1. On Windows
+
+1. Download **`SyncTa-<version>-windows-x64.zip`** from the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) and unzip it into a folder you'll keep, e.g. `Documents\SyncTa`.
+2. Double-click **`SyncTa.exe`**.
+   - *"Windows protected your PC"*: click **More info → Run anyway** ([why?](#windows-asks-is-this-app-safe)).
+   - *Windows Firewall*: tick **Private networks** and click **Allow**.
+3. The pairing window opens. Leave it open for the next step.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows-pair-dark.png">
+    <img src="docs/images/windows-pair-light.png" width="300" alt="SyncTa pairing window: a QR code and four numbered steps">
+  </picture>
+</p>
+
+SyncTa now lives in the **tray** (the paper plane near the clock), starts when you sign in, and adds a Start menu entry. To show the pairing window again, click the tray icon → **Pair a device…**
+
+### 2. On your iPhone or iPad
+
+1. **Get the shortcuts.** Open the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) in Safari on your iPhone, tap each `.shortcut` file (**SyncTa Pair**, **DropTa**, **CopyTa**, **GetTa**) and tap **Add Shortcut**.
+2. **Scan.** Run **SyncTa Pair** and point the camera at the QR code. Tap **Allow** when asked ([what to expect](#first-run-what-to-expect)).
+3. **Install the certificate.** Open **Settings**, tap **Profile Downloaded** near the top, then **Install** (enter your passcode).
+4. **Trust it.** **Settings → General → About → Certificate Trust Settings**, turn on **SyncTa Local CA**.
+5. **Try it.** Copy some text, run **CopyTa**, and paste on Windows (Ctrl+V).
+
+Your **other Apple devices** signed in to the same Apple Account get the pairing through iCloud automatically. Each still needs the certificate once: on a **Mac**, open `http://<your-pc>.local:47231` in Safari (the address is at the bottom of the pairing window), download the certificate, then in **Keychain Access** set *SyncTa Local CA → Trust → Always Trust*.
+
+### Extras
+
+- **Windows 11 right-click menu.** By default *CopyTa to iPhone / Mac* is under **Show more options** (or Shift + right-click). To put it in the main menu, click the tray icon → **Right-click "CopyTa" (Windows 11 menu)** and approve the administrator prompt once. If it shows up inside **App extensions**, turn on **SyncTa** in **Settings → Personalization → Context menu**.
+- **Back Tap.** On iPhone: **Settings → Accessibility → Touch → Back Tap → Double Tap → CopyTa**. Double-tap the back of your phone to send its clipboard.
+- **Automatic GetTa.** In the Shortcuts app: **Automation → + → Wi-Fi → your home network → Run Immediately → GetTa**. Files you right-clicked arrive when you get home.
+
+<p align="center">
+  <img src="docs/images/windows-right-click.png" width="260" alt="Windows 11 right-click menu with CopyTa to iPhone / Mac">
+</p>
+
+## First run: what to expect
+
+### iPhone and iPad ask for permission (once per shortcut)
+
+The first time each shortcut runs, iOS asks before it **connects to your Windows computer**, **reads its settings** in iCloud Drive, **reads the clipboard** or **saves to Photos**. Expect two to four prompts per shortcut, the first time only.
+
+- Some prompts show raw, technical-looking data: your computer's name (like `my-pc.local`) and an access token. That's normal, it's the connection settings.
+- Check that the name is your own computer, then tap **Always Allow**. *Allow Once* means it asks again next time.
+- Sending big videos? Also turn on **Settings → Shortcuts → Advanced → Allow Sharing Large Amounts of Data**.
+
+### Windows asks "is this app safe?"
+
+SyncTa is free and open source but not yet signed with a paid code-signing certificate, so Windows is cautious about it:
+
+- **SmartScreen** (*Windows protected your PC*): click **More info → Run anyway**. You'll only see this once.
+- **Firewall**: allow **Private networks** so your iPhone can reach SyncTa. Missed it? **Windows Security → Firewall & network protection → Allow an app through firewall → SyncTa →** tick **Private**.
+- **Windows 11 menu**: turning it on shows one administrator prompt, to trust the certificate the menu entry is signed with.
+
+### Microsoft Defender says SyncTa is a threat
+
+New versions of small unsigned apps sometimes trigger a generic machine-learning detection (for example `Trojan:Win32/Bearfoos.A!ml`) until Microsoft has seen enough copies. To check and restore your copy:
+
+1. **Make sure your download is genuine.** In PowerShell, `Get-FileHash SyncTa.exe` must match `SHA256SUMS.txt` from the release. Or, with the GitHub CLI, `gh attestation verify SyncTa.exe -R Vapor-ex/SyncTa` proves the file was built by this repository's GitHub Actions.
+2. **Restore it.** **Windows Security → Virus & threat protection → Protection history**, open the SyncTa entry, then **Actions → Allow on device** (and **Restore** if the file is gone).
+3. **Optional:** report the false positive at [microsoft.com/wdsi/filesubmission](https://www.microsoft.com/wdsi/filesubmission). It helps everyone.
+
+## Everyday use
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/windows-tray-menu-dark.png">
+    <img src="docs/images/windows-tray-menu-light.png" width="330" alt="SyncTa tray menu">
+  </picture>
+</p>
+
+Click the **tray icon** for:
+
+- **Pair a device…**: show the QR code again (for a new iPhone or iPad).
+- **Open received files**: your Downloads folder.
+- **Share clipboard with Apple devices**: turn off to keep your Windows clipboard to yourself. Clipboard content that password managers mark as private is never shared anyway.
+- **Show notifications**, **Start at sign-in**, the right-click entries and the Start menu shortcut.
+- **Remove from Windows…**: undoes everything SyncTa set up, so you can delete its folder.
+
+The window and menu follow Windows' light or dark mode. You can move the SyncTa folder at any time: launch it from the new place and everything follows.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| *Could not connect* | Both devices must be on the **same network** (Wi-Fi, or your iPhone's hotspot), and SyncTa must be running (paper plane in the tray). Make sure the Windows network is **Private**: **Settings → Network & internet → Wi-Fi → your network → Private network**. Hotel and guest Wi-Fi often block devices from seeing each other; use your iPhone's hotspot there. |
+| *The certificate for this server is invalid* | The certificate is installed but not trusted: **Settings → General → About → Certificate Trust Settings → SyncTa Local CA**. |
+| *Not a SyncTa code* or *401 Unauthorized* | Run **SyncTa Pair** again and scan the code from the pairing window. |
+| *CopyTa* missing from the right-click menu | Windows 11: it's under **Show more options**, or turn on the [Windows 11 menu](#extras). If you just turned it on, sign out and back in. |
+| GetTa brings nothing | Right-clicked files wait on Windows until GetTa runs; check they were sent with **CopyTa to iPhone / Mac**. For clipboard text, check that **Share clipboard** is on in the tray menu. |
+
+More in [docs/shortcuts.md](docs/shortcuts.md#troubleshooting).
+
+## Uninstall
+
+- **Windows:** tray icon → **Remove from Windows…**, then delete the SyncTa folder. To also forget pairings and certificates, delete `%APPDATA%\SyncTa`.
+- **iPhone, iPad:** delete the four shortcuts, then **Settings → General → VPN & Device Management → SyncTa Local CA → Remove Profile**.
+
+## Privacy and security
+
+- **Local only.** SyncTa talks directly between your devices on your own network. No cloud server, no account, no analytics.
+- **Encrypted.** Every transfer uses HTTPS with a certificate created on your computer. That certificate is restricted to local network names, so trusting it can't be used to impersonate real websites.
+- **Your QR code is a key.** It contains a secret token: only devices that scanned it can talk to your computer. Don't share screenshots of it.
+
+Technical details, the API, commands and build instructions: **[docs/technical.md](docs/technical.md)**.
 
 ## Roadmap
 
-- [x] Windows background app: HTTPS API, clipboard, file receive, send queue, right-click menu, QR pairing
+- [x] Windows tray app: clipboard, file transfer, right-click menu, QR pairing, notifications
 - [x] Signed Shortcuts in releases; GetTa saves photos to Photos and previews what arrived
-- [x] Portable Windows app: tray icon with settings, native pairing window, notifications, Start menu shortcut
 - [x] Native Windows 11 right-click menu entry
+- [x] Light and dark mode, acrylic pairing window
 - [ ] Code signing by a public certificate authority (SignPath Foundation)
-- [ ] Mac launch agent for fully automatic clipboard sync (and Universal Clipboard on to iPhone)
+- [ ] Mac: Finder Quick Actions and menu bar for the shortcuts
 - [ ] Folder sending, images on the clipboard
-- [ ] Optional: offer AirPlay mirroring ([UxPlay](https://github.com/FDH2/UxPlay)) when an iPhone is plugged in
-
-## Building
-
-```powershell
-cargo build --release      # target\release\SyncTa.exe
-cargo test
-```
-
-Requires Rust (stable) and the MSVC build tools (the Windows SDK's resource compiler embeds the icon).
-
-The logo lives in `assets/` as SVG. After changing it, regenerate the icon, PNG and social preview with `python tools/make-icons.py` (needs Pillow).
 
 ## License
 
