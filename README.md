@@ -27,7 +27,7 @@
 | On your… | Do this | What happens |
 |---|---|---|
 | iPhone, iPad, Mac | Share sheet → **DropTa** | Photos, videos, PDFs and text land in **Downloads** on Windows, with their original names. |
-| iPhone, iPad, Mac | Run **CopyTa** (tip: [Back Tap](#extras)) | Your clipboard is ready to paste on Windows. |
+| iPhone, iPad, Mac | Run **CopyTa** (tip: [double Back Tap](#extras)) | Your clipboard is ready to paste on Windows. |
 | Windows | Right-click files → **DropTa to iPhone / Mac** | The files wait for your device… |
 | iPhone, iPad, Mac | Run **GetTa** | …and arrive. Photos and videos go to **Photos**, other files to **iCloud Drive › Shortcuts › SyncTa › Inbox**, with a preview. GetTa also brings over the Windows clipboard. |
 
@@ -50,8 +50,9 @@ Then follow [the setup](#set-up-about-5-minutes) below. The signed `.shortcut` f
 
 ### 1. On Windows
 
-1. Download **`SyncTa-<version>-windows-x64.zip`** from the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest) and unzip it into a folder you'll keep, e.g. `Documents\SyncTa`.
-2. Double-click **`SyncTa.exe`**.
+1. Install with **winget**: `winget install VaporEx.SyncTa`, then run `syncta` once.
+   Or download **`SyncTa-<version>-windows-x64.zip`** from the [latest release](https://github.com/Vapor-ex/SyncTa/releases/latest), unzip it into a folder you'll keep (e.g. `Documents\SyncTa`) and double-click **`SyncTa.exe`**.
+2. On first launch:
    - *"Windows protected your PC"*: click **More info → Run anyway** ([why?](#windows-asks-is-this-app-safe)).
    - *Windows Firewall*: tick **Private networks** and click **Allow**.
 3. The pairing window opens. Leave it open for the next step.
@@ -103,7 +104,7 @@ Your **other Apple devices** signed in to the same Apple Account get the pairing
 ### Extras
 
 - **Windows 11 right-click menu.** By default *DropTa to iPhone / Mac* is under **Show more options** (or Shift + right-click). To put it in the main menu, click the tray icon → **Right-click "DropTa" (Windows 11 menu)** and approve the administrator prompt once. If it shows up inside **App extensions**, turn on **SyncTa** in **Settings → Personalization → Context menu**.
-- **Back Tap.** On iPhone: **Settings → Accessibility → Touch → Back Tap → Double Tap → CopyTa**. Double-tap the back of your phone to send its clipboard.
+- **Back Tap: no shortcut taps at all.** On iPhone: **Settings → Accessibility → Touch → Back Tap**, set **Double Tap → CopyTa** and **Triple Tap → GetTa**. Double-tap the back of your phone to send its clipboard, triple-tap to get the Windows clipboard and your right-clicked files. DropTa is already in the share sheet, and SyncTa Pair is a one-time step.
 - **On a Mac.** Right-click files in Finder → **Quick Actions → DropTa**, and find **CopyTa** and **GetTa** in the Shortcuts menu in the menu bar. If DropTa is missing from Quick Actions, turn it on in **System Settings → General → Login Items & Extensions → Finder**.
 - **Automatic GetTa.** In the Shortcuts app: **Automation → + → Wi-Fi → your home network → Run Immediately → GetTa**. Files you right-clicked arrive when you get home.
 

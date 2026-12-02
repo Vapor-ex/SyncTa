@@ -4,7 +4,6 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result};
 use base64::Engine;
-use rand::RngCore;
 use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_HTTPS_PORT: u16 = 47230;
@@ -91,7 +90,7 @@ impl Config {
 
 pub fn new_token() -> String {
     let mut bytes = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::fill(&mut bytes); // OS-seeded CSPRNG
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
 }
 
