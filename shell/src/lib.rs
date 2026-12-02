@@ -10,9 +10,9 @@
 use std::ffi::c_void;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use windows::core::{implement, Interface, Result, GUID, HRESULT, PCWSTR, PWSTR};
+use windows::core::{implement, InRef, Interface, Result, BOOL, GUID, HRESULT, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{
-    BOOL, CLASS_E_CLASSNOTAVAILABLE, CLASS_E_NOAGGREGATION, E_NOTIMPL, HMODULE, S_FALSE, S_OK,
+    CLASS_E_CLASSNOTAVAILABLE, CLASS_E_NOAGGREGATION, E_NOTIMPL, HMODULE, S_FALSE, S_OK,
 };
 use windows::Win32::System::Com::{CoTaskMemFree, IBindCtx, IClassFactory, IClassFactory_Impl};
 use windows::Win32::System::LibraryLoader::{
@@ -40,7 +40,7 @@ fn own_folder() -> Option<std::path::PathBuf> {
         )
         .ok()?;
         let mut buf = [0u16; 1024];
-        let len = GetModuleFileNameW(module, &mut buf) as usize;
+        let len = GetModuleFileNameW(Some(module), &mut buf) as usize;
         let path = std::path::PathBuf::from(String::from_utf16_lossy(&buf[..len]));
         path.parent().map(|p| p.to_path_buf())
     }
@@ -82,16 +82,16 @@ impl Drop for DropTaCommand {
 }
 
 impl IExplorerCommand_Impl for DropTaCommand_Impl {
-    fn GetTitle(&self, _items: Option<&IShellItemArray>) -> Result<PWSTR> {
+    fn GetTitle(&self, _items: InRef<'_, IShellItemArray>) -> Result<PWSTR> {
         dup("DropTa to iPhone / Mac")
     }
 
-    fn GetIcon(&self, _items: Option<&IShellItemArray>) -> Result<PWSTR> {
+    fn GetIcon(&self, _items: InRef<'_, IShellItemArray>) -> Result<PWSTR> {
         let exe = own_folder().ok_or(E_NOTIMPL)?.join("SyncTa.exe");
         dup(&format!("{},0", exe.display()))
     }
 
-    fn GetToolTip(&self, _items: Option<&IShellItemArray>) -> Result<PWSTR> {
+    fn GetToolTip(&self, _items: InRef<'_, IShellItemArray>) -> Result<PWSTR> {
         dup("Queue for your iPhone, iPad or Mac (run GetTa there)")
     }
 
@@ -99,12 +99,14 @@ impl IExplorerCommand_Impl for DropTaCommand_Impl {
         Ok(CLSID_DROPTA)
     }
 
-    fn GetState(&self, _items: Option<&IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
+    fn GetState(&self, _items: InRef<'_, IShellItemArray>, _ok_to_be_slow: BOOL) -> Result<u32> {
         Ok(ECS_ENABLED.0 as u32)
     }
 
-    fn Invoke(&self, items: Option<&IShellItemArray>, _bind: Option<&IBindCtx>) -> Result<()> {
-        let Some(items) = items else { return Ok(()) };
+    fn Invoke(&self, items: InRef<'_, IShellItemArray>, _bind: InRef<'_, IBindCtx>) -> Result<()> {
+        let Some(items) = items.as_ref() else {
+            return Ok(());
+        };
         let paths = selected_paths(items)?;
         if paths.is_empty() {
             return Ok(());
@@ -133,11 +135,11 @@ struct Factory;
 impl IClassFactory_Impl for Factory_Impl {
     fn CreateInstance(
         &self,
-        outer: Option<&windows::core::IUnknown>,
+        outer: InRef<'_, windows::core::IUnknown>,
         riid: *const GUID,
         object: *mut *mut c_void,
     ) -> Result<()> {
-        if outer.is_some() {
+        if !outer.is_null() {
             return Err(CLASS_E_NOAGGREGATION.into());
         }
         let command: IExplorerCommand = DropTaCommand::new().into();

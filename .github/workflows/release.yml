@@ -49,7 +49,7 @@ jobs:
             ForEach-Object -Begin { $all = '' } -Process { $all += "$_`n" } -End { [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", $all) }
           Get-Content SHA256SUMS.txt
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             SyncTa.exe
